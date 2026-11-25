@@ -76,4 +76,11 @@
   <data name="ViewOptions" xml:space="preserve"><value>View</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>PNG export settings</value></data>
   <data name="TimingSettings" xml:space="preserve"><value>Playback settings</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
+  <data name="MenuView" xml:space="preserve"><value>_View</value></data>
+  <data name="MenuPlayback" xml:space="preserve"><value>_Playback</value></data>
+  <data name="MenuSettings" xml:space="preserve"><value>_Settings</value></data>
+  <data name="SpriteDetails" xml:space="preserve"><value>Sprite details…</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
 </root>

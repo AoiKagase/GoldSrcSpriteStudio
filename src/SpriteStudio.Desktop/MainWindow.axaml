@@ -1,40 +1,87 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:SpriteStudio.Desktop" x:Class="SpriteStudio.Desktop.MainWindow" x:DataType="local:DesktopViewModel"
         Title="{Binding Strings[Title]}" Width="1240" Height="820" MinWidth="960" MinHeight="640" DragDrop.AllowDrop="True">
+  <Window.Resources><local:MenuIndexConverter x:Key="MenuIndex" /></Window.Resources>
   <Grid RowDefinitions="64,*,30,Auto">
     <Border Grid.Row="0" Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="*,Auto" Margin="20,0">
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Strings[Title]}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="20,0">
+        <TextBlock Text="{Binding Strings[Title]}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0" />
+        <Menu Name="MainMenu" Grid.Column="1" Background="Transparent" VerticalAlignment="Center">
+          <MenuItem Name="FileMenu" Header="{Binding Strings[MenuFile]}">
+            <MenuItem Header="{Binding Strings[Open]}" Click="OpenClicked" InputGesture="Ctrl+O" />
+            <Separator />
+            <MenuItem Header="{Binding Strings[ExportFrame]}" Click="ExportClicked" IsEnabled="{Binding CanInteract}" />
+            <MenuItem Header="{Binding Strings[ExportAll]}" Click="ExportAllClicked" IsEnabled="{Binding CanInteract}" />
+            <MenuItem Header="{Binding Strings[ExportSettings]}">
+              <MenuItem Header="{Binding Strings[Raw]}" ToggleType="Radio" GroupName="ExportMode" IsChecked="{Binding ExportModeIndex, Converter={StaticResource MenuIndex}, ConverterParameter=0, Mode=TwoWay}" ToolTip.Tip="{Binding Strings[RawHint]}" />
+              <MenuItem Name="CompositeExportMenu" Header="{Binding Strings[Composite]}" ToggleType="Radio" GroupName="ExportMode" IsChecked="{Binding ExportModeIndex, Converter={StaticResource MenuIndex}, ConverterParameter=1, Mode=TwoWay}" ToolTip.Tip="{Binding Strings[CompositeHint]}" />
+              <Separator />
+              <MenuItem Header="{Binding Strings[Overwrite]}" ToggleType="CheckBox" IsChecked="{Binding Overwrite, Mode=TwoWay}" />
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="{Binding Strings[Exit]}" Click="ExitClicked" />
+          </MenuItem>
+          <MenuItem Name="ViewMenu" Header="{Binding Strings[MenuView]}">
+            <MenuItem Header="{Binding Strings[Fit]}" Click="FitClicked" InputGesture="F" />
+            <MenuItem Header="{Binding Strings[ZoomIn]}" Click="ZoomInClicked" />
+            <MenuItem Header="{Binding Strings[ZoomOut]}" Click="ZoomOutClicked" />
+            <Separator />
+            <MenuItem Header="{Binding Strings[Background]}">
+              <MenuItem Header="{Binding Strings[Black]}" ToggleType="Radio" GroupName="Background" IsChecked="{Binding BackgroundIndex, Converter={StaticResource MenuIndex}, ConverterParameter=0, Mode=TwoWay}" />
+              <MenuItem Header="{Binding Strings[White]}" ToggleType="Radio" GroupName="Background" IsChecked="{Binding BackgroundIndex, Converter={StaticResource MenuIndex}, ConverterParameter=1, Mode=TwoWay}" />
+              <MenuItem Header="{Binding Strings[Checker]}" ToggleType="Radio" GroupName="Background" IsChecked="{Binding BackgroundIndex, Converter={StaticResource MenuIndex}, ConverterParameter=2, Mode=TwoWay}" />
+              <MenuItem Header="{Binding Strings[Custom]}" ToggleType="Radio" GroupName="Background" IsChecked="{Binding BackgroundIndex, Converter={StaticResource MenuIndex}, ConverterParameter=3, Mode=TwoWay}" />
+              <MenuItem StaysOpenOnClick="True">
+                <MenuItem.Header><TextBox Text="{Binding CustomColor}" PlaceholderText="#RRGGBB" Width="152" AutomationProperties.Name="{Binding Strings[Custom]}" /></MenuItem.Header>
+              </MenuItem>
+            </MenuItem>
+            <MenuItem Header="{Binding Strings[Origin]}" ToggleType="CheckBox" IsChecked="{Binding ShowOrigin, Mode=TwoWay}" />
+            <MenuItem Header="{Binding Strings[Nearest]}" ToggleType="CheckBox" IsChecked="{Binding NearestNeighbor, Mode=TwoWay}" />
+            <Separator />
+            <MenuItem Name="DetailsMenu" Header="{Binding Strings[SpriteDetails]}" Click="DetailsClicked" IsEnabled="{Binding CanInteract}" />
+          </MenuItem>
+          <MenuItem Header="{Binding Strings[MenuPlayback]}">
+            <MenuItem Header="{Binding PlayLabel}" Command="{Binding PlaybackCommand}" IsEnabled="{Binding CanInteract}" InputGesture="Space" />
+            <MenuItem Header="{Binding Strings[Previous]}" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanInteract}" InputGesture="Left" />
+            <MenuItem Header="{Binding Strings[Next]}" Command="{Binding NextCommand}" IsEnabled="{Binding CanInteract}" InputGesture="Right" />
+            <Separator />
+            <MenuItem Header="{Binding Strings[Loop]}" ToggleType="CheckBox" IsChecked="{Binding Loop, Mode=TwoWay}" />
+            <MenuItem StaysOpenOnClick="True">
+              <MenuItem.Header>
+                <Grid ColumnDefinitions="148,92">
+                  <TextBlock Text="{Binding Strings[Speed]}" VerticalAlignment="Center" />
+                  <NumericUpDown Name="Speed" Grid.Column="1" Value="{Binding PlaybackSpeed}" Minimum="0.05" Maximum="32" Increment="0.25" FormatString="0.##" AutomationProperties.Name="{Binding Strings[Speed]}" />
+                </Grid>
+              </MenuItem.Header>
+            </MenuItem>
+            <MenuItem StaysOpenOnClick="True" ToolTip.Tip="{Binding Strings[TimingHint]}">
+              <MenuItem.Header>
+                <Grid ColumnDefinitions="148,92">
+                  <TextBlock Text="{Binding Strings[SingleFps]}" VerticalAlignment="Center" />
+                  <NumericUpDown Name="Fps" Grid.Column="1" Value="{Binding SingleFps}" Minimum="0.1" Maximum="1000" Increment="1" FormatString="0.#" AutomationProperties.Name="{Binding Strings[SingleFps]}" />
+                </Grid>
+              </MenuItem.Header>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Name="SettingsMenu" Header="{Binding Strings[MenuSettings]}">
+            <MenuItem Header="{Binding Strings[Language]}">
+              <MenuItem Header="日本語" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageIndex, Converter={StaticResource MenuIndex}, ConverterParameter=0, Mode=TwoWay}" />
+              <MenuItem Name="EnglishMenu" Header="English" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageIndex, Converter={StaticResource MenuIndex}, ConverterParameter=1, Mode=TwoWay}" />
+            </MenuItem>
+            <MenuItem Header="{Binding Strings[Theme]}">
+              <MenuItem Header="{Binding Strings[System]}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeIndex, Converter={StaticResource MenuIndex}, ConverterParameter=0, Mode=TwoWay}" />
+              <MenuItem Name="LightThemeMenu" Header="{Binding Strings[Light]}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeIndex, Converter={StaticResource MenuIndex}, ConverterParameter=1, Mode=TwoWay}" />
+              <MenuItem Header="{Binding Strings[Dark]}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeIndex, Converter={StaticResource MenuIndex}, ConverterParameter=2, Mode=TwoWay}" />
+            </MenuItem>
+          </MenuItem>
+        </Menu>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Name="OpenButton" Content="{Binding Strings[Open]}" Click="OpenClicked" ToolTip.Tip="Ctrl+O" />
           <Button Name="ExportButton" Classes="primary" Content="{Binding Strings[ExportFrame]}" Click="ExportClicked" IsEnabled="{Binding CanInteract}" />
-          <Button Classes="quiet" Content="{Binding Strings[ExportAll]}" Click="ExportAllClicked" IsEnabled="{Binding CanInteract}" />
-          <Border Background="{DynamicResource Studio.Edge}" Width="1" Height="22" Margin="4,0" />
-          <Button Name="SettingsButton" Classes="quiet" Content="{Binding Strings[Settings]}">
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight">
-                <StackPanel Width="232" Spacing="12" Margin="8">
-                  <TextBlock Classes="heading" Text="{Binding Strings[Settings]}" />
-                  <TextBlock Classes="muted" Text="{Binding Strings[Language]}" />
-                  <ComboBox Name="LanguageSelector" HorizontalAlignment="Stretch" SelectedIndex="{Binding LanguageIndex}" AutomationProperties.Name="{Binding Strings[Language]}">
-                    <ComboBoxItem Content="日本語" /><ComboBoxItem Content="English" />
-                  </ComboBox>
-                  <TextBlock Classes="muted" Text="{Binding Strings[Theme]}" />
-                  <ComboBox Name="ThemeSelector" HorizontalAlignment="Stretch" SelectedIndex="{Binding ThemeIndex}" AutomationProperties.Name="{Binding Strings[Theme]}">
-                    <ComboBoxItem><TextBlock Text="{Binding Strings[System]}" /></ComboBoxItem>
-                    <ComboBoxItem><TextBlock Text="{Binding Strings[Light]}" /></ComboBoxItem>
-                    <ComboBoxItem><TextBlock Text="{Binding Strings[Dark]}" /></ComboBoxItem>
-                  </ComboBox>
-                </StackPanel>
-              </Flyout>
-            </Button.Flyout>
-          </Button>
         </StackPanel>
       </Grid>
     </Border>
-    <Grid Grid.Row="1" ColumnDefinitions="184,12,*,12,280" Margin="12,12,12,0">
+    <Grid Grid.Row="1" ColumnDefinitions="184,12,*" Margin="12,12,12,0">
       <Border Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
         <Grid RowDefinitions="48,*">
           <Grid ColumnDefinitions="*,Auto" Margin="14,0">
@@ -53,25 +100,6 @@
                 <TextBlock Classes="muted" FontSize="11" Text="{Binding FileSummary}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <Button Classes="quiet" Content="{Binding Strings[ViewOptions]}">
-                  <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedRight">
-                      <StackPanel Width="224" Spacing="12" Margin="8">
-                        <TextBlock Classes="heading" Text="{Binding Strings[Background]}" />
-                        <ComboBox SelectedIndex="{Binding BackgroundIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Strings[Background]}">
-                          <ComboBoxItem><TextBlock Text="{Binding Strings[Black]}" /></ComboBoxItem>
-                          <ComboBoxItem><TextBlock Text="{Binding Strings[White]}" /></ComboBoxItem>
-                          <ComboBoxItem><TextBlock Text="{Binding Strings[Checker]}" /></ComboBoxItem>
-                          <ComboBoxItem><TextBlock Text="{Binding Strings[Custom]}" /></ComboBoxItem>
-                        </ComboBox>
-                        <TextBox Text="{Binding CustomColor}" PlaceholderText="#RRGGBB" AutomationProperties.Name="{Binding Strings[Custom]}" />
-                        <CheckBox Content="{Binding Strings[Origin]}" IsChecked="{Binding ShowOrigin}" />
-                        <CheckBox Content="{Binding Strings[Nearest]}" IsChecked="{Binding NearestNeighbor}" />
-                      </StackPanel>
-                    </Flyout>
-                  </Button.Flyout>
-                </Button>
-                <Border Background="{DynamicResource Studio.Edge}" Width="1" Height="18" Margin="4,0" />
                 <Button Classes="quiet" Content="−" Width="30" Padding="0" Click="ZoomOutClicked" AutomationProperties.Name="{Binding Strings[ZoomOut]}" />
                 <TextBlock Text="{Binding ZoomLabel}" Width="48" FontSize="12" TextAlignment="Center" VerticalAlignment="Center" />
                 <Button Classes="quiet" Content="+" Width="30" Padding="0" Click="ZoomInClicked" AutomationProperties.Name="{Binding Strings[ZoomIn]}" />
@@ -108,54 +136,11 @@
                   </Button>
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{Binding FramePosition}" FontFamily="Consolas" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <CheckBox Content="{Binding Strings[Loop]}" IsChecked="{Binding Loop}" />
-                  <NumericUpDown Name="Speed" Width="56" Value="{Binding PlaybackSpeed}" Minimum="0.05" Maximum="32" Increment="0.25" FormatString="0.##" AutomationProperties.Name="{Binding Strings[Speed]}" ToolTip.Tip="{Binding Strings[Speed]}" />
-                  <TextBlock Classes="muted" Text="×" VerticalAlignment="Center" />
-                </StackPanel>
+
               </Grid>
             </Grid>
           </Border>
         </Grid>
-      </Border>
-      <Border Grid.Column="4" Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="16" Spacing="14">
-            <TextBlock Classes="heading" Text="{Binding Strings[Properties]}" Margin="0,2,0,4" />
-            <ItemsControl Name="Metadata" ItemsSource="{Binding Properties}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="local:PropertyItem">
-                  <Border BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1" Padding="0,7">
-                    <Grid ColumnDefinitions="*,116">
-                      <TextBlock Text="{Binding Label}" Classes="muted" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0" />
-                      <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Expander Classes="inspector" Header="{Binding Strings[Palette]}">
-              <local:PaletteControl Document="{Binding Current.Document}" Height="224" AutomationProperties.Name="{Binding Strings[Palette]}" />
-            </Expander>
-            <Expander Name="ExportSettings" Classes="inspector" Header="{Binding Strings[ExportSettings]}">
-              <StackPanel Spacing="12" Margin="0,10,0,0">
-                <ComboBox Name="ExportMode" SelectedIndex="{Binding ExportModeIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Strings[ExportMode]}">
-                  <ComboBoxItem><TextBlock Text="{Binding Strings[Raw]}" /></ComboBoxItem>
-                  <ComboBoxItem><TextBlock Text="{Binding Strings[Composite]}" /></ComboBoxItem>
-                </ComboBox>
-                <TextBlock Classes="hint" Text="{Binding ExportHint}" />
-                <CheckBox Content="{Binding Strings[Overwrite]}" IsChecked="{Binding Overwrite}" />
-              </StackPanel>
-            </Expander>
-            <Expander Classes="inspector" Header="{Binding Strings[TimingSettings]}">
-              <StackPanel Spacing="12" Margin="0,10,0,0">
-                <TextBlock Classes="muted" Text="{Binding Strings[SingleFps]}" />
-                <NumericUpDown Name="Fps" Value="{Binding SingleFps}" Minimum="0.1" Maximum="1000" Increment="1" FormatString="0.#" AutomationProperties.Name="{Binding Strings[SingleFps]}" />
-                <TextBlock Classes="hint" Text="{Binding Strings[TimingHint]}" />
-              </StackPanel>
-            </Expander>
-          </StackPanel>
-        </ScrollViewer>
       </Border>
     </Grid>
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="16,0">

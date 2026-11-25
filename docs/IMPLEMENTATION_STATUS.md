@@ -76,3 +76,8 @@ GUIの実機起動は`smoke-desktop.ps1`で非表示プロセスとして実施�
 通常1240×820、最小960×640、英語ライトを実UIで撮影。画像にsprite本体が描かれたことも画素で確認し、設定メニューの操作も検証した。
 restore/Release build成功（警告0）、全62test成功（Core/CLI55、GUI7）、更新GUIのWindows self-contained publish成功。設計判断はADR0004、画像は`artifacts/ui-refinement/`。
 SPRの読み取り・パレット・描画変換・PNGの原本保護は変更していない。出力は原色RGBAまたは背景合成PNGで、ゲーム用SPR保存や8bit BMP出力は未実装。
+
+## メニュー整理（2026-11-25）
+低頻度の機能をファイル/表示/再生/設定へ集約し、常設の右情報パネルをなくした。詳細と原paletteは表示メニューから確認できる。
+出力方式は保存ダイアログのタイトルにも明示。通常/最小幅の画像は同じ`artifacts/ui-refinement/`へ出力し、原本保護と描画変換は変更していない。
+locked restore、Release build（警告0・エラー0）、全63test（Core/CLI55、GUI8）、更新GUIのWindows self-contained publishを確認した。メニュー設定変更、詳細window、原palette、radio解除時の選択保持を含む。設計判断はADR0005。

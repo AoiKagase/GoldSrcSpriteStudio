@@ -7,6 +7,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Media;
 
 namespace SpriteStudio.Desktop;
 
@@ -77,7 +78,7 @@ public sealed partial class MainWindow : Window
         {
             var file = await StorageProvider.SaveFilePickerAsync(new()
             {
-                Title = ViewModel.Strings["ExportFrame"], DefaultExtension = "png",
+                Title = $"{ViewModel.Strings["ExportFrame"]} — {ViewModel.Strings[ViewModel.ExportModeIndex == 0 ? "Raw" : "Composite"]}", DefaultExtension = "png",
                 SuggestedFileName = $"frame{selection.FrameIndex:D4}.png", ShowOverwritePrompt = true,
                 FileTypeChoices = [new FilePickerFileType(ViewModel.Strings["PngFiles"]) { Patterns = ["*.png"] }]
             });
@@ -92,7 +93,7 @@ public sealed partial class MainWindow : Window
         if (selection is null) return;
         try
         {
-            var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = ViewModel.Strings["ChooseFolder"], AllowMultiple = false });
+            var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = $"{ViewModel.Strings["ChooseFolder"]} — {ViewModel.Strings[ViewModel.ExportModeIndex == 0 ? "Raw" : "Composite"]}", AllowMultiple = false });
             if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) await ViewModel.ExportAsync(path, true, selection: selection);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { ViewModel.ReportError(ex); }
@@ -100,6 +101,25 @@ public sealed partial class MainWindow : Window
     private void ZoomInClicked(object? sender, RoutedEventArgs e) => PreviewSurface.ZoomAt(new Point(PreviewSurface.Bounds.Width / 2, PreviewSurface.Bounds.Height / 2), 2);
     private void ZoomOutClicked(object? sender, RoutedEventArgs e) => PreviewSurface.ZoomAt(new Point(PreviewSurface.Bounds.Width / 2, PreviewSurface.Bounds.Height / 2), .5);
     private void FitClicked(object? sender, RoutedEventArgs e) => PreviewSurface.Fit();
+    private void ExitClicked(object? sender, RoutedEventArgs e) => Close();
+    private async void DetailsClicked(object? sender, RoutedEventArgs e) => await ShowDetailsAsync();
+    public async Task ShowDetailsAsync()
+    {
+        if (!ViewModel.CanInteract) return;
+        var close = new Button { Content = ViewModel.Strings["Close"], HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, IsDefault = true };
+        var content = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
+        content.Children.Add(new TextBlock { Text = ViewModel.FileName, FontSize = 17, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(new SelectableTextBlock { Text = ViewModel.FrameStatus, FontSize = 13 });
+        content.Children.Add(new SelectableTextBlock { Name = "DetailsText", Text = ViewModel.Metadata, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 24 });
+        content.Children.Add(new TextBlock { Text = ViewModel.Strings["Palette"], FontWeight = FontWeight.SemiBold });
+        content.Children.Add(new PaletteControl { Document = ViewModel.Current!.Document, Width = 256, Height = 256, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left });
+        content.Children.Add(close);
+        var dialog = new Window { Title = ViewModel.Strings["SpriteDetails"], Width = 520, Height = 680, MinWidth = 400, MinHeight = 320,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = content } };
+        close.Click += (_, _) => dialog.Close();
+        dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) { key.Handled = true; dialog.Close(); } };
+        await dialog.ShowDialog(this);
+    }
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
@@ -116,6 +136,8 @@ public sealed partial class MainWindow : Window
     {
         if (e.Key == Key.O && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         { e.Handled = true; await ChooseOpenAsync(); return; }
+        if (e.KeyModifiers != KeyModifiers.None) return;
+        if (e.Source is Visual menuVisual && (menuVisual is MenuItem or Menu || menuVisual.FindAncestorOfType<MenuItem>() is not null || menuVisual.FindAncestorOfType<Menu>() is not null)) return;
         if (e.Source is Visual visual && (visual is TextBox || visual.FindAncestorOfType<TextBox>() is not null || visual is NumericUpDown || visual.FindAncestorOfType<NumericUpDown>() is not null || visual is ComboBox || visual.FindAncestorOfType<ComboBox>() is not null)) return;
         switch (e.Key)
         {

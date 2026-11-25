@@ -76,4 +76,11 @@
   <data name="ViewOptions" xml:space="preserve"><value>表示</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>PNG出力設定</value></data>
   <data name="TimingSettings" xml:space="preserve"><value>再生設定</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>ファイル(_F)</value></data>
+  <data name="MenuView" xml:space="preserve"><value>表示(_V)</value></data>
+  <data name="MenuPlayback" xml:space="preserve"><value>再生(_P)</value></data>
+  <data name="MenuSettings" xml:space="preserve"><value>設定(_S)</value></data>
+  <data name="SpriteDetails" xml:space="preserve"><value>スプライトの詳細…</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Exit" xml:space="preserve"><value>終了</value></data>
 </root>

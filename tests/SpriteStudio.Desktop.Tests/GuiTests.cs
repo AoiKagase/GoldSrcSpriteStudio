@@ -11,6 +11,8 @@ using SpriteStudio.Imaging;
 using SkiaSharp;
 using Xunit;
 using System.Buffers.Binary;
+using System.Globalization;
+using Avalonia.Data;
 
 [assembly: AvaloniaTestApplication(typeof(SpriteStudio.Desktop.Tests.TestAppBuilder))]
 
@@ -24,6 +26,15 @@ public static class TestAppBuilder
 
 public sealed class GuiTests
 {
+    [Fact]
+    public void UncheckingPreviousRadioMenuDoesNotOverwriteNewSelection()
+    {
+        var converter = new MenuIndexConverter();
+        Assert.Equal(true, converter.Convert(1, typeof(bool), "1", CultureInfo.InvariantCulture));
+        Assert.Equal(false, converter.Convert(1, typeof(bool), "0", CultureInfo.InvariantCulture));
+        Assert.Equal(1, converter.ConvertBack(true, typeof(int), "1", CultureInfo.InvariantCulture));
+        Assert.Same(BindingOperations.DoNothing, converter.ConvertBack(false, typeof(int), "0", CultureInfo.InvariantCulture));
+    }
     [AvaloniaFact]
     public async Task StudioLayoutKeepsScrubbingAndExportUsableAtMinimumWindowSize()
     {
@@ -36,6 +47,8 @@ public sealed class GuiTests
         {
             window.Show(); window.UpdateLayout();
             await window.ViewModel.OpenPathAsync(path, TestContext.Current.CancellationToken);
+            Assert.NotNull(window.FindControl<MenuItem>("FileMenu"));
+            Assert.NotNull(window.FindControl<MenuItem>("ViewMenu"));
             var scrubber = window.FindControl<Slider>("FrameScrubber");
             Assert.NotNull(scrubber);
             scrubber.Value = 3;
@@ -58,16 +71,23 @@ public sealed class GuiTests
                 Assert.True(compact.PreviewSurface.Bounds.Height >= 250);
             }
             finally { compact.Close(); }
-            var export = window.FindControl<Expander>("ExportSettings")!;
-            export.IsExpanded = true;
-            window.FindControl<ComboBox>("ExportMode")!.SelectedIndex = 1;
+            var fileMenu = window.FindControl<MenuItem>("FileMenu")!;
+            fileMenu.IsSubMenuOpen = true;
+            window.FindControl<MenuItem>("CompositeExportMenu")!.IsChecked = true;
             Assert.Equal(1, window.ViewModel.ExportModeIndex);
-            var preferences = window.FindControl<Button>("SettingsButton")!.Flyout!;
-            preferences.ShowAt(window.FindControl<Button>("SettingsButton")!);
-            window.FindControl<ComboBox>("LanguageSelector")!.SelectedIndex = 1;
-            window.FindControl<ComboBox>("ThemeSelector")!.SelectedIndex = 1;
+            fileMenu.IsSubMenuOpen = false;
+            var preferences = window.FindControl<MenuItem>("SettingsMenu")!;
+            preferences.IsSubMenuOpen = true;
+            window.FindControl<MenuItem>("EnglishMenu")!.IsChecked = true;
+            window.FindControl<MenuItem>("LightThemeMenu")!.IsChecked = true;
             Assert.Equal(1, window.ViewModel.LanguageIndex); Assert.Equal(1, window.ViewModel.ThemeIndex);
-            preferences.Hide();
+            preferences.IsSubMenuOpen = false;
+            var detailsTask = window.ShowDetailsAsync();
+            var details = Assert.Single(window.OwnedWindows);
+            var detailContent = Assert.IsType<StackPanel>(Assert.IsType<ScrollViewer>(details.Content).Content);
+            Assert.Contains(detailContent.Children.OfType<SelectableTextBlock>(), text => text.Name == "DetailsText" && text.Text == window.ViewModel.Metadata);
+            Assert.Single(detailContent.Children.OfType<PaletteControl>());
+            details.Close(); await detailsTask;
             Capture(window, "studio-light-english.png", 1240, 820);
         }
         finally { window.Close(); Directory.Delete(temporaryDirectory, true); }
