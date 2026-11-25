@@ -11,7 +11,7 @@ SpriteExplorerは既存SPRを直接編集する機能と、新規SPRを組み立
 
 ## 対象と証拠
 
-導入先: `C:\Program Files (x86)\Sprite Explorer`。`SprExplorer.exe`は1,225,216 bytes、PE x86、SHA-256 `5b4303965938ae6fbc0f43fd31c7bfe84b3135b1849c628eeeb24d582b605ac9`。
+対象EXEは実行時の`SPRITE_EXPLORER_EXE`で指定する。1,225,216 bytes、PE x86、SHA-256 `5b4303965938ae6fbc0f43fd31c7bfe84b3135b1849c628eeeb24d582b605ac9`。実環境の導入先は記録しない。
 EXE内のAbout captionはVersion 2.12 (build 04/07/2003)。これはバイナリ内の宣言であり、実行時About画面による確認ではない。
 
 | ID | 出典・確認範囲 |
@@ -20,6 +20,7 @@ EXE内のAbout captionはVersion 2.12 (build 04/07/2003)。これはバイナリ
 | SE-H2 | `help/pg_features.htm`: 2.12履歴、24bit BMP入力、PAK閲覧、出力形式。履歴中の列挙と実際のメニューには差異がある。 |
 | SE-H3 | `help/pg_overview.htm`、`pg_qa.htm`: 単一/複数画像、アニメGIF、QC出力、clipboard、フォルダー移動、PAK。 |
 | SE-B1 | 通常のPythonによるEXE Caption property token走査。作成wizard、Add/Remove/Up/Down/Sort、palette生成元frame、BMP/TGA/GIF/QC、PAL/JASCのUI候補を確認。実装の成功や全機能を証明するものではない。 |
+| SE-R1 | REA `inspect_pe_resources`成功。Evidence `ev_0b755890ced49804c7bacb41f8fde982f396e2abcff5bdbfef2fdec0280894d6`。174 directory entriesを検査し82 resources、coverage complete。TCOMPILEFORM/TPALETTEFORM/TSPRITEEXPLORERのRT_RCDATA名・範囲・hashを取得。payloadの内容解釈や実行成功は証明しない。 |
 | SS-S1 | `src/SpriteStudio.Formats/SprDecoder.cs`: readerのみ。writerは存在しない。 |
 | SS-S2 | `src/SpriteStudio.Desktop/DesktopViewModel.cs`、`MainWindow.axaml`、`src/SpriteStudio.Application`: open、frame選択、再生、描画、PNG export。編集文書・履歴・SPR保存のUI/処理はない。 |
 | SS-P1 | `CODEX_START.md`はPhase 0・1のみを指定。`docs/05-roadmap.md`のPhase 2にwriter/import/編集/履歴を記載し未着手。 |
@@ -61,7 +62,49 @@ Phase 2を開始する場合は、安全なSPR writerとround-tripを先に用�
 
 CUAで導入済みアプリの起動を試みたが、対象ウィンドウが取得できなかった。作成・保存・ゲーム内表示の実操作比較は未実施。
 REAのMCP toolは当該セッションにないため既存6.5.0 CLIを使用。doctorはCodex登録なし、Node 25.8.2が対応範囲外、Ghidra 12.1.4利用可能と報告した。設定変更や関連ソフトのインストールは行っていない。
-初回のREA/Ghidra解析はsandbox既定TEMPの`#!`を含むpathをWindows batch引数検証が拒否。実行単位のTEMP/TMPを`C:\Temp\spritestudio-rea`へ変更して再試行した。
+初回のREA/Ghidra解析はsandbox既定TEMPの`#!`を含むpathをWindows batch引数検証が拒否。実行単位のTEMP/TMPを解析用の一時領域へ変更して再試行した。
 再試行ではGhidra logに111秒、`Analysis succeeded`とREA bridge実行を確認した。ただしbridge以降CLIの結果返却が完了せず、当該調査プロセスを中断した。結果返却停止の原因は未確定。警告には一部アドレスでのdecompile失敗もあり、全面的な復元成功ではない。
-したがってREAによる関数/呼出し経路の確定や機能実装の証明は得られていない。本比較はSE-H1〜H3と通常の静的UI候補SE-B1を根拠とし、REA Evidence取得済みとは記載しない。ログは`artifacts/spriteexplorer-comparison/ghidra-analysis.log`に保存した。
+したがってREAによる関数/呼出し経路の確定や機能実装の証明は得られていない。機能の比較はSE-H1〜H3と通常の静的UI候補SE-B1を根拠とし、このGhidra試行で関数解析のREA Evidenceを取得できたとは記載しない。ログは`artifacts/spriteexplorer-comparison/ghidra-analysis.log`に保存した。
 今回は製品コードを変更せず、比較資料と実装状況の説明だけを更新したため、ビルド/テストの再実行は行っていない。
+
+## REAの追加確認
+
+同日、Ghidraを必要としないCLI `inspect-pe-resources`で対象EXEを解析しexit 0、上記SE-R1 Evidenceを取得した。環境情報を伏字化した派生記録は`artifacts/spriteexplorer-comparison/rea-pe-resources.json`。伏字化前のcanonical JSONとして検証できるファイルとは区別する。
+TCOMPILEFORMはfile offset 828380、174148 bytes、SHA-256 `b61c32bfbefa99d5521fa46cf9b6363ec03e173c61f39e3801a4833dfd013e4e`。
+TPALETTEFORMはoffset 1013600、1192 bytes、TSPRITEEXPLORERはoffset 1199300、24130 bytes。いずれもresource type 10、language 0。
+これはスキルとREA CLIのPEリソース解析が利用できることを確認した結果であり、先のGhidra関数解析の未完了を解消するものではない。resource coverage completeはリソース表の範囲に限り、機能網羅・handler到達・SPR出力の実行検証を意味しない。既存の機能比較の根拠は同梱ヘルプとUI候補のままで、SE-R1はその格納先の識別を補強する。
+
+## Ghidra結果取得の復旧
+
+上記の停止後、REAのローカル通信への接続を確認するとsandbox内で`WinError 10013`となった。通信可能な実行環境へ切り替えてREA `inspect`を再実行し、exit 0で`binary_overview`を取得した。
+Evidence参照IDは`ev_55f1c11bdd2d093fb3e168ff980f97b45ec61ecb4a82a0418da900c44bccff77`。同一EXEのx86、image base `0x400000`、9 segments、Ghidraが定義した4,043 procedures・2,128 stringsを報告。全関数の意味や全文字列の存在を網羅する証拠ではない。
+環境情報を伏字化した派生記録は`artifacts/spriteexplorer-comparison/rea-native-inspect.json`。Evidence IDは元の実行を参照するために保持し、伏字化で変更したJSON自身を元のcanonical Evidenceと称さない。
+
+Delphi published method entryの候補とPE section mappingから、`btn_nextClick`候補`0x49b6a0`はfile offset `0x9aaa0`へ対応する。REAのdecompileは既定解析で当該関数を認識せず、未解決アドレスをfile offsetへfallbackしてエラーになった。誤って表示されたoffset診断を、元の候補が無効だという証拠には使わない。
+LLVMの通常の逆アセンブルで当該位置のx86命令と状態分岐、`0x49a7cc`・`0x49c110`等へのdirect callを確認。これはREA Evidenceとは別の補助観測であり、そのcallだけでSPR生成の意味まで確定しない。
+
+以後の解析は実行時に`SPRITE_EXPLORER_EXE`、`GHIDRA_INSTALL_DIR`、`JAVA_HOME`を参照する。実環境パス・アカウント等を資料に保存せず、生成物は伏字化した派生記録のみとする。対象の一時コピーはSHA-256一致を検査し、関数定義の変更は解析用DB内だけで行う。
+
+## ウィザード内部の追加確認
+
+Ghidraの一時DBに対象の関数を明示し、7か所の逆コンパイル本文を取得した。これはREAの既定解析を補う独立したGhidra観測（SE-G1）であり、REA Evidenceと混同しない。再構成した型・仮想呼び出し・関数境界には推定が含まれる。復元コードを製品へ流用しない。
+
+| 対象 | 確認できた処理 | 残る制限 |
+|---|---|---|
+| `0x49b6a0` / Next候補 | 状態0〜5の分岐。状態1で入力リストと保存先を検査。状態2で作成設定を準備し、状態3で出力先文字列を取得して`0x498b58`を呼ぶ。 | UI型の一部と間接呼び出しの意味はヘルプ/フォーム情報との照合による推定。 |
+| `0x49bbc0` / Add候補 | ダイアログの結果を確認し、選択されたファイル群をリストの操作へ渡す。 | 実際の画像codec受入範囲は未実行。 |
+| `0x49bbf0` / Remove候補 | フレームリストの仮想操作を呼ぶ。 | 呼び出し先の実体は未追跡。削除の対応判断は同梱ヘルプを併用。 |
+| `0x49c340` / Up、`0x49c3a8` / Down候補 | 選択された項目について隣接indexの操作を行う。上移動は先頭から、下移動は末尾から走査し、移動先を選択する。 | リスト操作の型名は復元結果だけでは確定しない。 |
+| `0x49a7cc`、`0x49c110` | 前者はコントロールから文字列を取り変換する補助処理。後者はDestination file / Sprite type / Texture format / Frames count / Possible warningsの確認表示を組み立てる。 | この2関数をSPR writerとは扱わない。 |
+
+`0x498b58`は次の追跡対象として特定したコンパイル呼び出し先候補。LLVMで内部のdirect/virtual callと反復処理は確認したが、ヘッダー全フィールドの書き込み、量子化、保存失敗時の原本保護、実ゲーム互換性までは未検証。今回の調査だけでSpriteExplorerの保存が安全、または任意SPRの無損失round-tripに対応するとは判断しない。
+
+出力は`artifacts/spriteexplorer-comparison/ghidra-explicit-functions-redacted.txt`とsummary JSON。7 begin/7 end、本文7件、未解決表示0件を確認。原本EXEの前後SHA-256は一致した。共有用資料は根拠と結論だけとし、逆コンパイル本文はGitへ収録しない。
+
+この結果は、SpriteExplorerが入力画像リストを組み立てて新しいSPRへコンパイルするという同梱ヘルプの説明を補強する。既存SPRの直接編集・Undo・group時刻編集の対応有無を新たに確定するものではない。
+Sprite Studio側の次の実装単位は既存ロードマップのPhase 2にあるSPR writerとround-trip。画素index・palette・group構造・保存値を維持するテストと保存失敗時の原本保持を先に成立させる。今回、Phase 2の製品実装は開始していない。
+
+## 記録の取り扱い
+
+今回の比較資料と調査生成物から実環境パス・アカウント・ホスト等を伏字化した。既に作られたREA記録も派生記録と明記しており、元のcanonical Evidenceをそのまま保持したものではない。
+既存のGit履歴に含まれる過去版の環境依存パスは未改変。履歴の削除・書き換えは行わず、別途確認を必要とする。今回の資料整理は製品コードを変更せず、ビルド/製品テストは再実行していない。伏字化処理の3項目のsmoke検査と差分検査を実施した。

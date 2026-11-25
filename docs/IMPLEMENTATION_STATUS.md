@@ -3,6 +3,7 @@
 ## 到達点
 Phase 0・1の実装とローカル受入検証を完了。Phase 2以降は未着手。
 編集機能と導入済みSpriteExplorer 2.12の比較は`SPRITEEXPLORER_COMPARISON.md`を参照。現状は閲覧設定とPNG抽出までであり、SPR作成・変更・保存はできない。
+REA/Ghidraの結果取得を復旧し、ウィザード関連7関数の補助解析を実施。比較資料には観測・推定・未検証を区別し、実環境情報は環境変数/伏字で記録した。製品コードとPhase 2の実装状況は変更していない。
 開始時は設計資料のみでGitなし。元資料を初期commit `fb8ce84`に保存し、`implementation/phase01`で実装した。
 対象はCODEX_START.mdとdocs/01〜08。六つの製品project、二つのtest project、実ファイル用の非配布検証ハーネスを用意した。構成・起動方法はREADME。
 
@@ -19,7 +20,7 @@ Phase 0・1の実装とローカル受入検証を完了。Phase 2以降は未�
 次の手順を**修正後のソースで通して実行**した（exit 0）。途中でNU1004を再現し、共通RuntimeIdentifiersを修正した後の結果。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RealSpriteDirectory D:/SteamCMD/cstrike_rehlds/cstrike/sprites
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RealSpriteDirectory $env:SPRITE_TEST_DIRECTORY
 ```
 
 | ゲート | 結果 |
@@ -38,7 +39,7 @@ GUIの実機起動は`smoke-desktop.ps1`で非表示プロセスとして実施�
 
 ## 実機素材の検証
 
-入力: ユーザー指定 `D:\SteamCMD\cstrike_rehlds\cstrike\sprites`。再帰走査し、reparse directoryを追跡しない。素材のリポジトリ収録なし。
+入力: 実行時の`SPRITE_TEST_DIRECTORY`で指定する検証用フォルダー。再帰走査し、reparse directoryを追跡しない。素材のリポジトリ収録なし。実環境のパスは記録しない。
 
 | 対象 | 結果 |
 |---|---|
