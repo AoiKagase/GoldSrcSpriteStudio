@@ -467,4 +467,5 @@
   <data name="UseLuminanceAlpha" xml:space="preserve"><value>Create alpha from luminance (Index Alpha)</value></data>
   <data name="TransparencySource" xml:space="preserve"><value>BMP and transparency source</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>Disabled by default. Color key requires an exact RGB match and a threshold of at least 1. Luminance multiplies the original alpha. Palette regeneration also applies these options to existing frames.</value></data>
+  <data name="RetryPreview" xml:space="preserve"><value>Retry preview</value></data>
 </root>

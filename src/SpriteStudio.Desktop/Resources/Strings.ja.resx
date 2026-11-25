@@ -467,4 +467,5 @@
   <data name="UseLuminanceAlpha" xml:space="preserve"><value>輝度から透明度を作る（Index Alpha）</value></data>
   <data name="TransparencySource" xml:space="preserve"><value>BMP・透明度の設定</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>既定は無効です。色キーはRGB完全一致を透明にします（しきい値1以上）。輝度は元のalphaに乗算します。パレット再生成時は既存フレームにも適用されます。</value></data>
+  <data name="RetryPreview" xml:space="preserve"><value>プレビューを再試行</value></data>
 </root>

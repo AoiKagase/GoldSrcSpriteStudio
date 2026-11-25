@@ -154,7 +154,7 @@ public static class EditorDialogs
         var surface = new PreviewControl { Name = "ImportPreview", Height = 200, MinHeight = 120, ShowOrigin = false,
             Settings = new(BackgroundKind.Checker) };
         modal.Body.Children.Add(surface);
-        var status = modal.Hint("ImportPreviewRequired", "ValidationMessage");
+        var status = modal.Hint("ImportPreviewBusy", "ValidationMessage");
         var generation = 0;
         var closed = false;
         CancellationTokenSource? active = null;
@@ -162,7 +162,8 @@ public static class EditorDialogs
         ImportChoice? result = null;
         Button apply = null!;
         Button previewButton = null!;
-        previewButton = modal.Action("Preview", "PreviewButton", () => _ = RenderPreview());
+        previewButton = modal.Action("RetryPreview", "PreviewButton", Invalidate);
+        previewButton.IsVisible = false;
         apply = modal.Action("Apply", "ApplyButton", () =>
         {
             if (approved is null || approved != ReadChoice()) return;
@@ -194,36 +195,41 @@ public static class EditorDialogs
 
         void Invalidate()
         {
+            if (closed) return;
+            var keep = context.HasDocument && keepPalette.IsChecked == true;
+            if (keep && format.SelectedIndex != (int)context.Format)
+            {
+                format.SelectedIndex = (int)context.Format;
+                return;
+            }
             generation++;
             active?.Cancel(); active = null;
             approved = null;
             apply.IsEnabled = false;
-            surface.Image = null; surface.Frame = null;
-            var keep = context.HasDocument && keepPalette.IsChecked == true;
+            surface.Opacity = .55;
             format.IsEnabled = !keep;
-            if (keep) format.SelectedIndex = (int)context.Format;
             regenerateWarning.IsVisible = context.HasDocument && !keep;
             threshold.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
             tint.IsEnabled = !keep && format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
             colorKey.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
             keyRgb.IsEnabled = colorKey.IsEnabled && colorKey.IsChecked == true;
             luminance.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
-            previewButton.IsEnabled = ReadChoice() is not null;
-            status.Text = Label(strings, previewButton.IsEnabled ? "ImportPreviewRequired" : "EditorInvalidNumbers");
+            var choice = ReadChoice();
+            previewButton.IsEnabled = choice is not null;
+            previewButton.IsVisible = false;
+            status.Text = Label(strings, choice is not null ? "ImportPreviewBusy" : "EditorInvalidNumbers");
+            if (choice is not null) _ = RenderPreview(choice, generation);
         }
 
-        async Task RenderPreview()
+        async Task RenderPreview(ImportChoice choice, int revision)
         {
-            var choice = ReadChoice();
-            if (closed || choice is null) return;
-            Invalidate();
-            var revision = generation;
             using var cancellation = new CancellationTokenSource();
             active = cancellation;
             var token = cancellation.Token;
-            status.Text = Label(strings, "ImportPreviewBusy");
             try
             {
+                // Coalesce typing and rapid mode changes before expensive quantization.
+                await Task.Delay(250, token);
                 var image = await Task.Run(() => preview(choice, token), token);
                 token.ThrowIfCancellationRequested();
                 if (closed || revision != generation || choice != ReadChoice()) return;
@@ -233,6 +239,7 @@ public static class EditorDialogs
                 surface.Frame = new(-image.Width / 2, image.Height / 2, image.Width, image.Height, []);
                 surface.Image = image;
                 surface.Fit();
+                surface.Opacity = 1;
                 approved = choice;
                 apply.IsEnabled = true;
                 status.Text = Label(strings, "ImportPreviewReady");
@@ -243,6 +250,7 @@ public static class EditorDialogs
                 if (!closed && revision == generation)
                 {
                     approved = null; apply.IsEnabled = false;
+                    previewButton.IsVisible = true;
                     status.Text = Label(strings, "ImportPreviewFailed");
                 }
             }
