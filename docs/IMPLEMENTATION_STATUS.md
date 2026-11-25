@@ -2,6 +2,7 @@
 
 ## 到達点
 Phase 0・1の実装とローカル受入検証を完了。Phase 2以降は未着手。
+編集機能と導入済みSpriteExplorer 2.12の比較は`SPRITEEXPLORER_COMPARISON.md`を参照。現状は閲覧設定とPNG抽出までであり、SPR作成・変更・保存はできない。
 開始時は設計資料のみでGitなし。元資料を初期commit `fb8ce84`に保存し、`implementation/phase01`で実装した。
 対象はCODEX_START.mdとdocs/01〜08。六つの製品project、二つのtest project、実ファイル用の非配布検証ハーネスを用意した。構成・起動方法はREADME。
 
