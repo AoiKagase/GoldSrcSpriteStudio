@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Title" xml:space="preserve"><value>GoldSrc Sprite Studio</value></data>
   <data name="Open" xml:space="preserve"><value>Open SPR…</value></data>
-  <data name="ExportFrame" xml:space="preserve"><value>Export frame…</value></data>
+  <data name="ExportFrame" xml:space="preserve"><value>Export PNG…</value></data>
   <data name="ExportAll" xml:space="preserve"><value>Export all…</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Frames" xml:space="preserve"><value>Frames</value></data>
@@ -72,4 +72,8 @@
   <data name="TimingHint" xml:space="preserve"><value>Singles use viewer FPS. Group durations come from the file.</value></data>
   <data name="ShortcutHint" xml:space="preserve"><value>Wheel: zoom · Middle drag: pan · F: fit · Space: play</value></data>
   <data name="MultipleFiles" xml:space="preserve"><value>Only the first dropped file is opened.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Preferences</value></data>
+  <data name="ViewOptions" xml:space="preserve"><value>View</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>PNG export settings</value></data>
+  <data name="TimingSettings" xml:space="preserve"><value>Playback settings</value></data>
 </root>

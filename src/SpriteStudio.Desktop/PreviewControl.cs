@@ -73,17 +73,27 @@ public sealed class PreviewControl : Control
         using var clip = context.PushClip(new Rect(Bounds.Size));
         var background = Settings.Color;
         context.FillRectangle(new SolidColorBrush(Color.FromRgb(background.R, background.G, background.B)), new Rect(Bounds.Size));
+        var origin = new Point(Bounds.Width / 2 + pan.X, Bounds.Height / 2 + pan.Y);
+        var frameOffset = Frame is { } current ? new Vector((double)current.OriginX * Zoom, -(double)current.OriginY * Zoom) : default;
+        var topLeft = origin + frameOffset;
         if (Settings.Background == BackgroundKind.Checker)
         {
             var first = new SolidColorBrush(Color.FromRgb(48, 48, 48));
             var second = new SolidColorBrush(Color.FromRgb(72, 72, 72));
-            for (var y = 0; y < Bounds.Height; y += 16)
-                for (var x = 0; x < Bounds.Width; x += 16)
-                    context.FillRectangle(((x + y) / 16 % 2 == 0) ? first : second, new Rect(x, y, 16, 16));
+            var drawing = new DrawingGroup();
+            drawing.Children.Add(new GeometryDrawing { Brush = first, Geometry = new RectangleGeometry(new Rect(0, 0, 16, 16)) });
+            drawing.Children.Add(new GeometryDrawing { Brush = second, Geometry = new RectangleGeometry(new Rect(8, 0, 8, 8)) });
+            drawing.Children.Add(new GeometryDrawing { Brush = second, Geometry = new RectangleGeometry(new Rect(0, 8, 8, 8)) });
+            var tile = 16 * Zoom;
+            var checker = new DrawingBrush(drawing)
+            {
+                TileMode = TileMode.Tile, Stretch = Stretch.Fill,
+                SourceRect = new RelativeRect(0, 0, 16, 16, RelativeUnit.Absolute),
+                DestinationRect = new RelativeRect(topLeft.X % tile, topLeft.Y % tile, tile, tile, RelativeUnit.Absolute)
+            };
+            context.FillRectangle(checker, new Rect(Bounds.Size));
         }
         if (bitmap is null || Frame is not { } frame) return;
-        var origin = new Point(Bounds.Width / 2 + pan.X, Bounds.Height / 2 + pan.Y);
-        var topLeft = origin + new Vector((double)frame.OriginX * Zoom, -(double)frame.OriginY * Zoom);
         var destination = new Rect(topLeft, new Size(frame.Width * Zoom, frame.Height * Zoom));
         context.DrawImage(bitmap, destination);
         if (ShowOrigin && new Rect(Bounds.Size).Inflate(8).Contains(origin))

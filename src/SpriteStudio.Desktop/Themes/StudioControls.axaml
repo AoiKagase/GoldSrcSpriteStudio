@@ -1,0 +1,66 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Segoe UI, Yu Gothic UI" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource Studio.Window}" />
+    <Setter Property="Foreground" Value="{DynamicResource Studio.Text}" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource Studio.Raised}" />
+    <Setter Property="Foreground" Value="{DynamicResource Studio.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Studio.Edge}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Studio.Hover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Studio.Muted}" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Studio.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Studio.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Studio.PrimaryText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Studio.AccentHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Studio.PrimaryText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Studio.AccentHover}" />
+  </Style>
+  <Style Selector="Button.quiet">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.transport"><Setter Property="MinHeight" Value="36" /><Setter Property="MinWidth" Value="36" /></Style>
+  <Style Selector="ComboBox, TextBox, NumericUpDown">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="NumericUpDown"><Setter Property="ShowButtonSpinner" Value="False" /><Setter Property="TextAlignment" Value="Center" /></Style>
+  <Style Selector="ListBox.frames"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="6" /></Style>
+  <Style Selector="ListBox.frames ListBoxItem">
+    <Setter Property="Padding" Value="10,9" /><Setter Property="Margin" Value="0,2" />
+    <Setter Property="CornerRadius" Value="5" /><Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="ListBox.frames ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Studio.Selection}" />
+    <Setter Property="Foreground" Value="{DynamicResource Studio.Text}" />
+  </Style>
+  <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Studio.Muted}" /></Style>
+  <Style Selector="TextBlock.hint"><Setter Property="Foreground" Value="{DynamicResource Studio.Muted}" /><Setter Property="FontSize" Value="12" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <Style Selector="Expander.inspector"><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="Expander.inspector /template/ ToggleButton">
+    <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,8" /><Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="Expander.inspector /template/ ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Expander.inspector /template/ ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Studio.Raised}" />
+  </Style>
+</Styles>

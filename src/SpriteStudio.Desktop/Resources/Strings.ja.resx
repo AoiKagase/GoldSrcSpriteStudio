@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Title" xml:space="preserve"><value>GoldSrc Sprite Studio</value></data>
   <data name="Open" xml:space="preserve"><value>SPRを開く…</value></data>
-  <data name="ExportFrame" xml:space="preserve"><value>フレームをPNG出力…</value></data>
-  <data name="ExportAll" xml:space="preserve"><value>全フレームをPNG出力…</value></data>
+  <data name="ExportFrame" xml:space="preserve"><value>PNGを書き出す…</value></data>
+  <data name="ExportAll" xml:space="preserve"><value>すべて書き出す…</value></data>
   <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Frames" xml:space="preserve"><value>フレーム</value></data>
   <data name="Properties" xml:space="preserve"><value>プロパティ</value></data>
@@ -72,4 +72,8 @@
   <data name="TimingHint" xml:space="preserve"><value>Singleは閲覧用FPS、groupはファイル内の時刻を使います。</value></data>
   <data name="ShortcutHint" xml:space="preserve"><value>ホイール: 拡縮 · 中ドラッグ: 移動 · F: 全体 · Space: 再生</value></data>
   <data name="MultipleFiles" xml:space="preserve"><value>ドロップした先頭の1ファイルを開きます。</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="ViewOptions" xml:space="preserve"><value>表示</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>PNG出力設定</value></data>
+  <data name="TimingSettings" xml:space="preserve"><value>再生設定</value></data>
 </root>

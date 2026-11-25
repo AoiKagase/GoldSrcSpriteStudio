@@ -10,6 +10,7 @@ using SpriteStudio.Imaging;
 namespace SpriteStudio.Desktop;
 
 public sealed record ExportSelection(OpenedSprite Sprite, int FrameIndex);
+public sealed record PropertyItem(string Label, string Value);
 
 public sealed partial class DesktopViewModel : ObservableObject, IDisposable
 {
@@ -46,7 +47,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string status = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ZoomLabel))] private double zoom = 1;
     [ObservableProperty] private int languageIndex;
-    [ObservableProperty] private int themeIndex;
+    [ObservableProperty] private int themeIndex = 2;
     [ObservableProperty] private int backgroundIndex;
     [ObservableProperty] private string customColor = "#202020";
     [ObservableProperty] private bool showOrigin = true;
@@ -72,6 +73,9 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     public IRelayCommand PlaybackCommand { get; }
     public IRelayCommand CancelCommand { get; }
     public int FrameCount => frames.Length;
+    public int LastFrameIndex => Math.Max(0, frames.Length - 1);
+    public string FramePosition => frames.IsEmpty || SelectedFrameIndex < 0 ? "— / —" : $"{SelectedFrameIndex:D3} / {LastFrameIndex:D3}";
+    public string FileSummary => Current is { Document: var doc } ? $"{doc.TextureFormat}  ·  {doc.MaxWidth} × {doc.MaxHeight}" : "SPR v2";
     public bool HasDocument => Current is not null;
     public bool IsEmpty => PreviewImage is null;
     public bool CanInteract => HasDocument && !IsBusy;
@@ -91,13 +95,14 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         _ => new(BackgroundKind.Solid, new(0, 0, 0))
     };
 
-    public string Metadata
+    public string Metadata => string.Join("\n", Properties.Select(item => $"{item.Label}: {item.Value}"));
+    public IReadOnlyList<PropertyItem> Properties
     {
         get
         {
-            if (Current is not { Document: var doc }) return "";
-            string Line(string key, object value) => $"{Strings[key]}: {value}";
-            var lines = new List<string>
+            if (Current is not { Document: var doc }) return [];
+            PropertyItem Line(string key, object value) => new(Strings[key], Convert.ToString(value, CultureInfo.InvariantCulture) ?? "");
+            var lines = new List<PropertyItem>
             {
                 Line("Version", $"SPR v{doc.Version}"), Line("TextureFormat", doc.TextureFormat), Line("Orientation", doc.Orientation),
                 Line("Bounds", $"{doc.MaxWidth} × {doc.MaxHeight}"), Line("Radius", doc.BoundingRadius),
@@ -112,7 +117,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
                 if (doc.FrameEntries[frames[SelectedFrameIndex].EntryIndex] is FrameGroup group)
                     lines.Add(Line("Intervals", string.Join(", ", group.Intervals.Select(x => x.ToString("G", CultureInfo.InvariantCulture)))));
             }
-            return string.Join("\n", lines);
+            return lines;
         }
     }
 
@@ -215,6 +220,8 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(FrameCount)); OnPropertyChanged(nameof(SelectedFrame));
         OnPropertyChanged(nameof(FrameStatus)); OnPropertyChanged(nameof(Metadata));
+        OnPropertyChanged(nameof(Properties)); OnPropertyChanged(nameof(LastFrameIndex));
+        OnPropertyChanged(nameof(FramePosition)); OnPropertyChanged(nameof(FileSummary));
     }
     private void RebuildFrameLabels()
     {

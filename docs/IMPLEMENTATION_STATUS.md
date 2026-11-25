@@ -70,3 +70,9 @@ GUIの実機起動は`smoke-desktop.ps1`で非表示プロセスとして実施�
 3. 低優先度の保留: 非seekable入力の上限超過診断位置は読み取りchunkの開始を示す。入力の過大確保・処理継続は防止しているが、最初の超過1byteの位置とは限らない。
 4. 全PNG出力は衝突を事前検査するが、途中のストレージ障害やキャンセル時に既に成功したPNGは残る。未完のPNGは残さず、原本を変更しない。Additiveのraw PNGは加算そのものを表現できない。
 5. 正式release・署名・installer・アプリのlicenseは未決定。Phase 2開始はユーザー判断。次PhaseではSPR writer/round-trip/保存失敗/Undoと、実ゲームでのモード・group互換性検証が必要。
+
+## UI改善（2026-11-25）
+ダーク系の制作ツールとして配色・余白・操作の優先度を再整理。2列のプロパティ、折りたたみ設定、表示/言語/テーマのメニュー、フレームシークを追加した。
+通常1240×820、最小960×640、英語ライトを実UIで撮影。画像にsprite本体が描かれたことも画素で確認し、設定メニューの操作も検証した。
+restore/Release build成功（警告0）、全62test成功（Core/CLI55、GUI7）、更新GUIのWindows self-contained publish成功。設計判断はADR0004、画像は`artifacts/ui-refinement/`。
+SPRの読み取り・パレット・描画変換・PNGの原本保護は変更していない。出力は原色RGBAまたは背景合成PNGで、ゲーム用SPR保存や8bit BMP出力は未実装。

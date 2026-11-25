@@ -1,99 +1,172 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:SpriteStudio.Desktop" x:Class="SpriteStudio.Desktop.MainWindow" x:DataType="local:DesktopViewModel"
-        Title="{Binding Strings[Title]}" Width="1240" Height="820" MinWidth="960" MinHeight="640" FontSize="14"
-        DragDrop.AllowDrop="True">
-  <Window.Styles>
-    <Style Selector="Button"><Setter Property="MinHeight" Value="34" /></Style>
-    <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
-    <Style Selector="TextBlock.hint"><Setter Property="Opacity" Value="0.75" /><Setter Property="FontSize" Value="12" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
-  </Window.Styles>
-  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
-    <Grid Margin="16,12" ColumnDefinitions="*,Auto">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Name="OpenButton" Content="{Binding Strings[Open]}" Click="OpenClicked" ToolTip.Tip="Ctrl+O" />
-        <Button Name="ExportButton" Content="{Binding Strings[ExportFrame]}" Click="ExportClicked" IsEnabled="{Binding CanInteract}" />
-        <Button Content="{Binding Strings[ExportAll]}" Click="ExportAllClicked" IsEnabled="{Binding CanInteract}" />
-        <Button Content="{Binding Strings[Cancel]}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-        <ComboBox Name="LanguageSelector" Width="100" SelectedIndex="{Binding LanguageIndex}" AutomationProperties.Name="{Binding Strings[Language]}">
-          <ComboBoxItem Content="日本語" /><ComboBoxItem Content="English" />
-        </ComboBox>
-        <ComboBox Name="ThemeSelector" Width="116" SelectedIndex="{Binding ThemeIndex}" AutomationProperties.Name="{Binding Strings[Theme]}">
-          <ComboBoxItem><TextBlock Text="{Binding Strings[System]}" /></ComboBoxItem><ComboBoxItem><TextBlock Text="{Binding Strings[Light]}" /></ComboBoxItem><ComboBoxItem><TextBlock Text="{Binding Strings[Dark]}" /></ComboBoxItem>
-        </ComboBox>
-      </StackPanel>
-    </Grid>
-    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-      <StackPanel Margin="16,0,16,12" Orientation="Horizontal" Spacing="8">
-        <Button Content="−" Click="ZoomOutClicked" AutomationProperties.Name="{Binding Strings[ZoomOut]}" />
-        <TextBlock Text="{Binding ZoomLabel}" Width="56" VerticalAlignment="Center" TextAlignment="Center" />
-        <Button Content="+" Click="ZoomInClicked" AutomationProperties.Name="{Binding Strings[ZoomIn]}" />
-        <Button Content="{Binding Strings[Fit]}" Click="FitClicked" ToolTip.Tip="F" />
-        <TextBlock Text="{Binding Strings[Background]}" VerticalAlignment="Center" Margin="16,0,0,0" />
-        <ComboBox Width="128" SelectedIndex="{Binding BackgroundIndex}" AutomationProperties.Name="{Binding Strings[Background]}">
-          <ComboBoxItem><TextBlock Text="{Binding Strings[Black]}" /></ComboBoxItem><ComboBoxItem><TextBlock Text="{Binding Strings[White]}" /></ComboBoxItem>
-          <ComboBoxItem><TextBlock Text="{Binding Strings[Checker]}" /></ComboBoxItem><ComboBoxItem><TextBlock Text="{Binding Strings[Custom]}" /></ComboBoxItem>
-        </ComboBox>
-        <TextBox Width="100" Text="{Binding CustomColor}" PlaceholderText="#RRGGBB" AutomationProperties.Name="{Binding Strings[Custom]}" />
-        <CheckBox Content="{Binding Strings[Origin]}" IsChecked="{Binding ShowOrigin}" Margin="12,0,0,0" />
-        <CheckBox Content="{Binding Strings[Nearest]}" IsChecked="{Binding NearestNeighbor}" />
-      </StackPanel>
-    </ScrollViewer>
-    <Grid Grid.Row="2" ColumnDefinitions="220,6,*,6,260" Margin="16,0">
-      <Grid RowDefinitions="Auto,*" IsEnabled="{Binding CanInteract}">
-        <TextBlock Classes="heading" Text="{Binding Strings[Frames]}" Margin="0,0,0,12" />
-        <ListBox Name="FrameList" Grid.Row="1" ItemsSource="{Binding Frames}" SelectedIndex="{Binding SelectedFrameIndex}" FontSize="12" />
-      </Grid>
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
-      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
-        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" Margin="12,0,12,12" FontWeight="SemiBold" />
-        <Grid Grid.Row="1" ClipToBounds="True">
-          <local:PreviewControl Name="Preview" Image="{Binding PreviewImage}" Frame="{Binding PreviewFrame}"
-              Settings="{Binding RenderedSettings}" Zoom="{Binding Zoom}" ShowOrigin="{Binding ShowOrigin}" Nearest="{Binding NearestNeighbor}" />
-          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" MaxWidth="380" Spacing="12" Margin="24">
-            <TextBlock Text="{Binding Strings[EmptyTitle]}" FontSize="22" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
-            <TextBlock Text="{Binding Strings[EmptyHint]}" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
-          </StackPanel>
-        </Grid>
-        <TextBlock Grid.Row="2" Classes="hint" Text="{Binding Strings[ShortcutHint]}" Margin="12,8" />
-      </Grid>
-      <GridSplitter Grid.Column="3" ResizeDirection="Columns" Background="Transparent" />
-      <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="16,0,0,16" Spacing="12">
-          <TextBlock Classes="heading" Text="{Binding Strings[Properties]}" />
-          <SelectableTextBlock Name="Metadata" Text="{Binding Metadata}" TextWrapping="Wrap" FontSize="12" />
-          <Separator />
-          <TextBlock Text="{Binding Strings[ExportMode]}" FontWeight="SemiBold" />
-          <ComboBox Name="ExportMode" SelectedIndex="{Binding ExportModeIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Strings[ExportMode]}">
-            <ComboBoxItem><TextBlock Text="{Binding Strings[Raw]}" /></ComboBoxItem><ComboBoxItem><TextBlock Text="{Binding Strings[Composite]}" /></ComboBoxItem>
-          </ComboBox>
-          <TextBlock Classes="hint" Text="{Binding ExportHint}" />
-          <CheckBox Content="{Binding Strings[Overwrite]}" IsChecked="{Binding Overwrite}" />
-          <TextBlock Classes="heading" Text="{Binding Strings[Palette]}" />
-          <local:PaletteControl Document="{Binding Current.Document}" Height="224" AutomationProperties.Name="{Binding Strings[Palette]}" />
-          <TextBlock Classes="hint" Text="{Binding Strings[TimingHint]}" />
+        Title="{Binding Strings[Title]}" Width="1240" Height="820" MinWidth="960" MinHeight="640" DragDrop.AllowDrop="True">
+  <Grid RowDefinitions="64,*,30,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Strings[Title]}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
-      </ScrollViewer>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Name="OpenButton" Content="{Binding Strings[Open]}" Click="OpenClicked" ToolTip.Tip="Ctrl+O" />
+          <Button Name="ExportButton" Classes="primary" Content="{Binding Strings[ExportFrame]}" Click="ExportClicked" IsEnabled="{Binding CanInteract}" />
+          <Button Classes="quiet" Content="{Binding Strings[ExportAll]}" Click="ExportAllClicked" IsEnabled="{Binding CanInteract}" />
+          <Border Background="{DynamicResource Studio.Edge}" Width="1" Height="22" Margin="4,0" />
+          <Button Name="SettingsButton" Classes="quiet" Content="{Binding Strings[Settings]}">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="232" Spacing="12" Margin="8">
+                  <TextBlock Classes="heading" Text="{Binding Strings[Settings]}" />
+                  <TextBlock Classes="muted" Text="{Binding Strings[Language]}" />
+                  <ComboBox Name="LanguageSelector" HorizontalAlignment="Stretch" SelectedIndex="{Binding LanguageIndex}" AutomationProperties.Name="{Binding Strings[Language]}">
+                    <ComboBoxItem Content="日本語" /><ComboBoxItem Content="English" />
+                  </ComboBox>
+                  <TextBlock Classes="muted" Text="{Binding Strings[Theme]}" />
+                  <ComboBox Name="ThemeSelector" HorizontalAlignment="Stretch" SelectedIndex="{Binding ThemeIndex}" AutomationProperties.Name="{Binding Strings[Theme]}">
+                    <ComboBoxItem><TextBlock Text="{Binding Strings[System]}" /></ComboBoxItem>
+                    <ComboBoxItem><TextBlock Text="{Binding Strings[Light]}" /></ComboBoxItem>
+                    <ComboBoxItem><TextBlock Text="{Binding Strings[Dark]}" /></ComboBoxItem>
+                  </ComboBox>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="184,12,*,12,280" Margin="12,12,12,0">
+      <Border Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
+        <Grid RowDefinitions="48,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="14,0">
+            <TextBlock Classes="heading" Text="{Binding Strings[Frames]}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FrameCount}" VerticalAlignment="Center" />
+          </Grid>
+          <ListBox Name="FrameList" Classes="frames" Grid.Row="1" ItemsSource="{Binding Frames}" SelectedIndex="{Binding SelectedFrameIndex}" IsEnabled="{Binding CanInteract}" />
+        </Grid>
+      </Border>
+      <Border Grid.Column="2" Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <Grid RowDefinitions="48,*,96">
+          <Border BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,0">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Current.SourcePath}" />
+                <TextBlock Classes="muted" FontSize="11" Text="{Binding FileSummary}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button Classes="quiet" Content="{Binding Strings[ViewOptions]}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Width="224" Spacing="12" Margin="8">
+                        <TextBlock Classes="heading" Text="{Binding Strings[Background]}" />
+                        <ComboBox SelectedIndex="{Binding BackgroundIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Strings[Background]}">
+                          <ComboBoxItem><TextBlock Text="{Binding Strings[Black]}" /></ComboBoxItem>
+                          <ComboBoxItem><TextBlock Text="{Binding Strings[White]}" /></ComboBoxItem>
+                          <ComboBoxItem><TextBlock Text="{Binding Strings[Checker]}" /></ComboBoxItem>
+                          <ComboBoxItem><TextBlock Text="{Binding Strings[Custom]}" /></ComboBoxItem>
+                        </ComboBox>
+                        <TextBox Text="{Binding CustomColor}" PlaceholderText="#RRGGBB" AutomationProperties.Name="{Binding Strings[Custom]}" />
+                        <CheckBox Content="{Binding Strings[Origin]}" IsChecked="{Binding ShowOrigin}" />
+                        <CheckBox Content="{Binding Strings[Nearest]}" IsChecked="{Binding NearestNeighbor}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Border Background="{DynamicResource Studio.Edge}" Width="1" Height="18" Margin="4,0" />
+                <Button Classes="quiet" Content="−" Width="30" Padding="0" Click="ZoomOutClicked" AutomationProperties.Name="{Binding Strings[ZoomOut]}" />
+                <TextBlock Text="{Binding ZoomLabel}" Width="48" FontSize="12" TextAlignment="Center" VerticalAlignment="Center" />
+                <Button Classes="quiet" Content="+" Width="30" Padding="0" Click="ZoomInClicked" AutomationProperties.Name="{Binding Strings[ZoomIn]}" />
+                <Button Classes="quiet" Content="{Binding Strings[Fit]}" Click="FitClicked" ToolTip.Tip="F" Padding="8,6" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="1" ClipToBounds="True">
+            <local:PreviewControl Name="Preview" Image="{Binding PreviewImage}" Frame="{Binding PreviewFrame}" Settings="{Binding RenderedSettings}"
+                                  Zoom="{Binding Zoom}" ShowOrigin="{Binding ShowOrigin}" Nearest="{Binding NearestNeighbor}" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" MaxWidth="360" Spacing="14" Margin="32">
+              <TextBlock Text="{Binding Strings[EmptyTitle]}" FontSize="22" Foreground="#E7ECF3" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{Binding Strings[EmptyHint]}" Foreground="#A5B1C3" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{Binding Strings[PhaseHint]}" FontSize="12" Foreground="#A5B1C3" TextAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <Border Grid.Row="2" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,1,0,0" Padding="14,4,14,10">
+            <Grid RowDefinitions="28,*" IsEnabled="{Binding CanInteract}">
+              <Slider Name="FrameScrubber" Minimum="0" Maximum="{Binding LastFrameIndex}" Value="{Binding SelectedFrameIndex}" IsSnapToTickEnabled="True" TickFrequency="1" AutomationProperties.Name="{Binding Strings[Frames]}" />
+              <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Classes="quiet transport" Command="{Binding PreviousCommand}" AutomationProperties.Name="{Binding Strings[Previous]}" ToolTip.Tip="{Binding Strings[Previous]}">
+                    <Path Data="M14,4 L7,10 L14,16 M5,4 L5,16" Stroke="{DynamicResource Studio.Text}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                  </Button>
+                  <Button Name="PlaybackButton" Classes="primary transport" Command="{Binding PlaybackCommand}" MinWidth="92" AutomationProperties.Name="{Binding PlayLabel}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Path Data="M3,1 L13,8 L3,15 Z" Fill="{DynamicResource Studio.PrimaryText}" Width="12" Height="14" Stretch="Uniform" IsVisible="{Binding !IsPlaying}" />
+                      <Path Data="M3,1 L6,1 L6,15 L3,15 Z M10,1 L13,1 L13,15 L10,15 Z" Fill="{DynamicResource Studio.PrimaryText}" Width="12" Height="14" Stretch="Uniform" IsVisible="{Binding IsPlaying}" />
+                      <TextBlock Text="{Binding PlayLabel}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="quiet transport" Command="{Binding NextCommand}" AutomationProperties.Name="{Binding Strings[Next]}" ToolTip.Tip="{Binding Strings[Next]}">
+                    <Path Data="M6,4 L13,10 L6,16 M15,4 L15,16" Stroke="{DynamicResource Studio.Text}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                  </Button>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding FramePosition}" FontFamily="Consolas" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <CheckBox Content="{Binding Strings[Loop]}" IsChecked="{Binding Loop}" />
+                  <NumericUpDown Name="Speed" Width="56" Value="{Binding PlaybackSpeed}" Minimum="0.05" Maximum="32" Increment="0.25" FormatString="0.##" AutomationProperties.Name="{Binding Strings[Speed]}" ToolTip.Tip="{Binding Strings[Speed]}" />
+                  <TextBlock Classes="muted" Text="×" VerticalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+      <Border Grid.Column="4" Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="16" Spacing="14">
+            <TextBlock Classes="heading" Text="{Binding Strings[Properties]}" Margin="0,2,0,4" />
+            <ItemsControl Name="Metadata" ItemsSource="{Binding Properties}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:PropertyItem">
+                  <Border BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1" Padding="0,7">
+                    <Grid ColumnDefinitions="*,116">
+                      <TextBlock Text="{Binding Label}" Classes="muted" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0" />
+                      <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Classes="inspector" Header="{Binding Strings[Palette]}">
+              <local:PaletteControl Document="{Binding Current.Document}" Height="224" AutomationProperties.Name="{Binding Strings[Palette]}" />
+            </Expander>
+            <Expander Name="ExportSettings" Classes="inspector" Header="{Binding Strings[ExportSettings]}">
+              <StackPanel Spacing="12" Margin="0,10,0,0">
+                <ComboBox Name="ExportMode" SelectedIndex="{Binding ExportModeIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Strings[ExportMode]}">
+                  <ComboBoxItem><TextBlock Text="{Binding Strings[Raw]}" /></ComboBoxItem>
+                  <ComboBoxItem><TextBlock Text="{Binding Strings[Composite]}" /></ComboBoxItem>
+                </ComboBox>
+                <TextBlock Classes="hint" Text="{Binding ExportHint}" />
+                <CheckBox Content="{Binding Strings[Overwrite]}" IsChecked="{Binding Overwrite}" />
+              </StackPanel>
+            </Expander>
+            <Expander Classes="inspector" Header="{Binding Strings[TimingSettings]}">
+              <StackPanel Spacing="12" Margin="0,10,0,0">
+                <TextBlock Classes="muted" Text="{Binding Strings[SingleFps]}" />
+                <NumericUpDown Name="Fps" Value="{Binding SingleFps}" Minimum="0.1" Maximum="1000" Increment="1" FormatString="0.#" AutomationProperties.Name="{Binding Strings[SingleFps]}" />
+                <TextBlock Classes="hint" Text="{Binding Strings[TimingHint]}" />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
     </Grid>
-    <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-      <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,12" IsEnabled="{Binding CanInteract}">
-        <Button Content="{Binding Strings[Previous]}" Command="{Binding PreviousCommand}" />
-        <Button Name="PlaybackButton" Content="{Binding PlayLabel}" Command="{Binding PlaybackCommand}" MinWidth="80" />
-        <Button Content="{Binding Strings[Next]}" Command="{Binding NextCommand}" />
-        <CheckBox Content="{Binding Strings[Loop]}" IsChecked="{Binding Loop}" Margin="12,0" />
-        <TextBlock Text="{Binding Strings[Speed]}" VerticalAlignment="Center" />
-        <NumericUpDown Name="Speed" Width="110" Value="{Binding PlaybackSpeed}" Minimum="0.05" Maximum="32" Increment="0.25" FormatString="0.##" AutomationProperties.Name="{Binding Strings[Speed]}" />
-        <TextBlock Text="{Binding Strings[SingleFps]}" VerticalAlignment="Center" Margin="12,0,0,0" />
-        <NumericUpDown Name="Fps" Width="110" Value="{Binding SingleFps}" Minimum="0.1" Maximum="1000" Increment="1" FormatString="0.#" AutomationProperties.Name="{Binding Strings[SingleFps]}" />
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="16,0">
+      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <TextBlock Classes="muted" Text="{Binding Status}" FontSize="11" />
+        <Button Classes="quiet" Content="{Binding Strings[Cancel]}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" MinHeight="22" Padding="8,0" FontSize="11" />
       </StackPanel>
-    </ScrollViewer>
-    <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" Margin="16,0,16,12">
-      <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
-      <TextBlock Grid.Column="1" Text="{Binding FrameStatus}" Margin="16,0" />
-      <TextBlock Grid.Column="2" Classes="hint" Text="{Binding Strings[PhaseHint]}" />
+      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FrameStatus}" FontSize="11" VerticalAlignment="Center" Margin="16,0" />
+      <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Strings[PhaseHint]}" FontSize="11" VerticalAlignment="Center" />
     </Grid>
-    <Border Grid.Row="5" IsVisible="{Binding HasError}" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}" BorderThickness="0,1,0,0" Padding="16,12" MaxHeight="150">
+    <Border Grid.Row="3" IsVisible="{Binding HasError}" Background="{DynamicResource Studio.Error}" Padding="16,12" MaxHeight="120">
       <ScrollViewer><SelectableTextBlock Name="Error" Text="{Binding ErrorMessage}" TextWrapping="Wrap" /></ScrollViewer>
     </Border>
   </Grid>

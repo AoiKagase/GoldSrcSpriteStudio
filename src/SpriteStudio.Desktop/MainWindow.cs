@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
         Opened += OnOpened;
         Closed += OnClosed;
         ViewModel.PropertyChanged += OnModelChanged;
+        ApplyTheme();
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
@@ -44,7 +45,11 @@ public sealed partial class MainWindow : Window
     }
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DesktopViewModel.ThemeIndex) && Avalonia.Application.Current is { } app)
+        if (e.PropertyName == nameof(DesktopViewModel.ThemeIndex)) ApplyTheme();
+    }
+    private void ApplyTheme()
+    {
+        if (Avalonia.Application.Current is { } app)
             app.RequestedThemeVariant = ViewModel.ThemeIndex switch { 1 => ThemeVariant.Light, 2 => ThemeVariant.Dark, _ => ThemeVariant.Default };
     }
     private async void OpenClicked(object? sender, RoutedEventArgs e) => await ChooseOpenAsync();

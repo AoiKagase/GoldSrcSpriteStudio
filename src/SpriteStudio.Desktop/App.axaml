@@ -1,5 +1,16 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="SpriteStudio.Desktop.App" RequestedThemeVariant="Default">
-  <Application.Styles><FluentTheme /></Application.Styles>
+             x:Class="SpriteStudio.Desktop.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceInclude Source="/Themes/StudioPalette.axaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#76D9BA" />
+        <ColorPaletteResources x:Key="Light" Accent="#176E59" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="/Themes/StudioControls.axaml" />
+  </Application.Styles>
 </Application>

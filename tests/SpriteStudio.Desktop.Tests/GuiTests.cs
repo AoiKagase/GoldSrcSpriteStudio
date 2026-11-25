@@ -10,6 +10,7 @@ using SpriteStudio.Core;
 using SpriteStudio.Imaging;
 using SkiaSharp;
 using Xunit;
+using System.Buffers.Binary;
 
 [assembly: AvaloniaTestApplication(typeof(SpriteStudio.Desktop.Tests.TestAppBuilder))]
 
@@ -23,6 +24,101 @@ public static class TestAppBuilder
 
 public sealed class GuiTests
 {
+    [AvaloniaFact]
+    public async Task StudioLayoutKeepsScrubbingAndExportUsableAtMinimumWindowSize()
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), "SpriteStudio-layout-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temporaryDirectory);
+        var path = Path.Combine(temporaryDirectory, "particle_glow.spr");
+        await File.WriteAllBytesAsync(path, CreatePreviewFixture(), TestContext.Current.CancellationToken);
+        var window = new MainWindow();
+        try
+        {
+            window.Show(); window.UpdateLayout();
+            await window.ViewModel.OpenPathAsync(path, TestContext.Current.CancellationToken);
+            var scrubber = window.FindControl<Slider>("FrameScrubber");
+            Assert.NotNull(scrubber);
+            scrubber.Value = 3;
+            Assert.Equal(3, window.ViewModel.SelectedFrameIndex);
+            await window.ViewModel.WaitForRenderAsync();
+            window.ViewModel.BackgroundIndex = 2;
+            await window.ViewModel.WaitForRenderAsync();
+            Capture(window, "studio-dark-wide.png", 1240, 820);
+            var compact = new MainWindow { Width = 960, Height = 640 };
+            try
+            {
+                compact.Show();
+                await compact.ViewModel.OpenPathAsync(path, TestContext.Current.CancellationToken);
+                compact.ViewModel.SelectedFrameIndex = 3; compact.ViewModel.BackgroundIndex = 2;
+                await compact.ViewModel.WaitForRenderAsync();
+                compact.UpdateLayout();
+                Capture(compact, "studio-dark-compact.png", 960, 640);
+                Assert.True(compact.FindControl<Button>("ExportButton")!.IsEnabled);
+                Assert.True(compact.PreviewSurface.Bounds.Width >= 300);
+                Assert.True(compact.PreviewSurface.Bounds.Height >= 250);
+            }
+            finally { compact.Close(); }
+            var export = window.FindControl<Expander>("ExportSettings")!;
+            export.IsExpanded = true;
+            window.FindControl<ComboBox>("ExportMode")!.SelectedIndex = 1;
+            Assert.Equal(1, window.ViewModel.ExportModeIndex);
+            var preferences = window.FindControl<Button>("SettingsButton")!.Flyout!;
+            preferences.ShowAt(window.FindControl<Button>("SettingsButton")!);
+            window.FindControl<ComboBox>("LanguageSelector")!.SelectedIndex = 1;
+            window.FindControl<ComboBox>("ThemeSelector")!.SelectedIndex = 1;
+            Assert.Equal(1, window.ViewModel.LanguageIndex); Assert.Equal(1, window.ViewModel.ThemeIndex);
+            preferences.Hide();
+            Capture(window, "studio-light-english.png", 1240, 820);
+        }
+        finally { window.Close(); Directory.Delete(temporaryDirectory, true); }
+
+        static void Capture(MainWindow target, string name, int width, int height)
+        {
+            target.UpdateLayout(); target.PreviewSurface.Fit();
+            Assert.Equal(width, target.Bounds.Width); Assert.Equal(height, target.Bounds.Height);
+            var directory = Path.GetFullPath("../../../../../artifacts/ui-refinement", AppContext.BaseDirectory);
+            Directory.CreateDirectory(directory);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+            using var capture = target.CaptureRenderedFrame();
+            Assert.NotNull(capture);
+            Assert.Equal(width, capture.PixelSize.Width); Assert.Equal(height, capture.PixelSize.Height);
+            var screenshot = Path.Combine(directory, name);
+            capture.Save(screenshot, new PngBitmapEncoderOptions());
+            using var rendered = SKBitmap.Decode(screenshot);
+            var spritePoint = target.PreviewSurface.TranslatePoint(new Point(target.PreviewSurface.Bounds.Width / 2 + 10, target.PreviewSurface.Bounds.Height / 2 + 10), target);
+            Assert.NotNull(spritePoint);
+            Assert.True(rendered.GetPixel((int)spritePoint.Value.X, (int)spritePoint.Value.Y).Red > 200, "The screenshot must contain the sprite, not only the background.");
+        }
+    }
+
+    private static byte[] CreatePreviewFixture()
+    {
+        var header = SpriteFixture.Create()[..810];
+        BinaryPrimitives.WriteSingleLittleEndian(header.AsSpan(16), 45.254834f);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(12), 3);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(20), 64);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(24), 64);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(28), 8);
+        for (var i = 0; i < 256; i++)
+        {
+            header[42 + i * 3] = 255;
+            header[43 + i * 3] = (byte)(80 + i / 2);
+            header[44 + i * 3] = (byte)(32 + i / 5);
+        }
+        using var data = new MemoryStream(); data.Write(header);
+        using var writer = new BinaryWriter(data);
+        for (var frame = 0; frame < 8; frame++)
+        {
+            writer.Write(0); writer.Write(-32); writer.Write(32); writer.Write(64); writer.Write(64);
+            for (var y = 0; y < 64; y++)
+                for (var x = 0; x < 64; x++)
+                {
+                    var radius = Math.Sqrt(Math.Pow(x - 31.5, 2) + Math.Pow(y - 31.5, 2));
+                    writer.Write(radius > 24 + frame / 3d ? (byte)255 : (byte)Math.Clamp(230 - radius * 7 + (x / 4 % 2) * 12, 0, 254));
+                }
+        }
+        return data.ToArray();
+    }
     [AvaloniaFact]
     public async Task WindowLoadsFramesRecoversFromErrorsAndPlaysWithoutChangingInput()
     {
