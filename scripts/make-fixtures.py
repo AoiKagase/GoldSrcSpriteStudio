@@ -42,4 +42,4 @@ if __name__ == '__main__':
         (root/f'{name}.spr').write_bytes(sprite(mode))
     (root/'performance-256x256x32.spr').write_bytes(sprite(size=256,performance=True))
     (root/'truncated.spr').write_bytes(sprite()[:-10])
-    print(f'Generated 6 synthetic fixtures: {root.resolve()}')
+    print('Generated 6 synthetic fixtures in the selected output directory.')

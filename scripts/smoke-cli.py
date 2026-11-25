@@ -12,8 +12,9 @@ def run(*args, expected=0):
     start=time.perf_counter()
     result=subprocess.run([str(dotnet),str(dll),*map(str,args)],capture_output=True,text=True,encoding='utf-8')
     elapsed=(time.perf_counter()-start)*1000
-    assert result.returncode==expected,(args,result.returncode,result.stdout,result.stderr)
-    records.append({'args':list(map(str,args)),'exitCode':result.returncode,'elapsedMilliseconds':round(elapsed,2)})
+    safe_args=[str(arg.relative_to(root)) if isinstance(arg,Path) and arg.is_relative_to(root) else str(arg) for arg in args]
+    assert result.returncode==expected,(safe_args,result.returncode)
+    records.append({'args':safe_args,'exitCode':result.returncode,'elapsedMilliseconds':round(elapsed,2)})
     return result
 
 before={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in fixtures.glob('*.spr')}
@@ -25,6 +26,9 @@ with tempfile.TemporaryDirectory(prefix='cli-smoke-',dir=root/'artifacts') as te
         info=json.loads(result.stdout)
         assert info['version']==2 and len(info['frames'])==5
         assert not result.stderr
+        result=run('validate',source,'--json')
+        assert json.loads(result.stdout)['structuralValid'] is True
+        assert not result.stderr
         run('export',source,'--all','--output-dir',out/name)
         assert len(list((out/name).glob('frame*.png')))==5
     result=run('info',fixtures/'performance-256x256x32.spr','--json')
@@ -33,6 +37,9 @@ with tempfile.TemporaryDirectory(prefix='cli-smoke-',dir=root/'artifacts') as te
     assert not result.stdout and 'Truncated' in result.stderr
     result=run('info',expected=2)
     assert not result.stdout
+    result=run('validate',fixtures/'truncated.spr','--json',expected=1)
+    assert not result.stdout
+    run('validate',expected=2)
     run('export',fixtures/'additive.spr','--frame','0','--output',out/'composite.png','--mode','composite','--background','#102030')
     pngBefore=hashlib.sha256((out/'composite.png').read_bytes()).hexdigest()
     run('export',fixtures/'additive.spr','--frame','0','--output',out/'composite.png',expected=1)

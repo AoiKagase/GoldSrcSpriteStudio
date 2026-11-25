@@ -1,9 +1,10 @@
 param(
-    [Parameter(Mandatory = $true)][string]$SpritePath
+    [Parameter(Mandatory = $true)][string]$SpritePath,
+    [string]$PublishRoot = 'artifacts/publish/phase02'
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
-$executable = Join-Path $repoRoot 'artifacts/publish/desktop/SpriteStudio.Desktop.exe'
+$executable = Join-Path (Join-Path $repoRoot $PublishRoot) 'desktop/SpriteStudio.Desktop.exe'
 $path = (Resolve-Path -LiteralPath $SpritePath).Path
 function Get-Sha256([string]$FilePath) {
     $stream = [IO.File]::OpenRead($FilePath)
@@ -18,7 +19,7 @@ try {
     Start-Sleep -Milliseconds 1000
     $process.Refresh()
     if ($process.HasExited) { throw "Desktop exited during startup: $($process.ExitCode)" }
-    $record = [ordered]@{ input = $path; inputIdle = $idle; responding = $process.Responding; windowTitle = $process.MainWindowTitle; processId = $process.Id }
+    $record = [ordered]@{ input = '<RUNTIME_SPRITE>'; inputIdle = $idle; responding = $process.Responding }
     $hasVisibleWindow = $process.MainWindowHandle -ne [IntPtr]::Zero
     $record.hiddenProcessCheck = -not $hasVisibleWindow
     $closed = $process.CloseMainWindow()
@@ -38,7 +39,7 @@ try {
     if (-not $idle -or -not $record.responding -or -not $record.sourceHashUnchanged -or ($hasVisibleWindow -and -not $exited)) { throw 'Desktop smoke check failed.' }
 }
 finally {
-    # Only the process created above is owned by this check. Phase 1 cannot edit SPR files.
+    # Only the process created above is owned by this check. No editing commands are issued.
     if (-not $process.HasExited) { Stop-Process -Id $process.Id }
     $process.Dispose()
 }

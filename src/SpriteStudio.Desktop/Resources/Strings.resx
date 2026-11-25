@@ -1,86 +1,470 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="Title" xml:space="preserve"><value>GoldSrc Sprite Studio</value></data>
-  <data name="Open" xml:space="preserve"><value>Open SPR…</value></data>
-  <data name="ExportFrame" xml:space="preserve"><value>Export PNG…</value></data>
-  <data name="ExportAll" xml:space="preserve"><value>Export all…</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Frames" xml:space="preserve"><value>Frames</value></data>
-  <data name="Properties" xml:space="preserve"><value>Properties</value></data>
-  <data name="Palette" xml:space="preserve"><value>Palette · original RGB</value></data>
-  <data name="EmptyTitle" xml:space="preserve"><value>Open a GoldSrc sprite</value></data>
-  <data name="EmptyHint" xml:space="preserve"><value>Drop an SPR file here, or press Ctrl+O.</value></data>
-  <data name="PhaseHint" xml:space="preserve"><value>SPR v2 · Read-only viewer</value></data>
-  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
-  <data name="Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Play" xml:space="preserve"><value>Play</value></data>
-  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
-  <data name="Loop" xml:space="preserve"><value>Loop</value></data>
-  <data name="Speed" xml:space="preserve"><value>Speed ×</value></data>
-  <data name="SingleFps" xml:space="preserve"><value>Single FPS</value></data>
-  <data name="Fit" xml:space="preserve"><value>Fit</value></data>
-  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
-  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
-  <data name="Background" xml:space="preserve"><value>Background</value></data>
-  <data name="Black" xml:space="preserve"><value>Black</value></data>
-  <data name="White" xml:space="preserve"><value>White</value></data>
-  <data name="Checker" xml:space="preserve"><value>Checker</value></data>
-  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
-  <data name="Origin" xml:space="preserve"><value>Origin</value></data>
-  <data name="Nearest" xml:space="preserve"><value>Nearest</value></data>
-  <data name="Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
-  <data name="System" xml:space="preserve"><value>System</value></data>
-  <data name="Light" xml:space="preserve"><value>Light</value></data>
-  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
-  <data name="ExportMode" xml:space="preserve"><value>PNG mode</value></data>
-  <data name="Raw" xml:space="preserve"><value>Original RGBA</value></data>
-  <data name="Composite" xml:space="preserve"><value>Composite background</value></data>
-  <data name="Overwrite" xml:space="preserve"><value>Replace existing PNGs</value></data>
-  <data name="RawHint" xml:space="preserve"><value>Additive RGB is preserved; PNG alpha cannot encode additive blending.</value></data>
-  <data name="CompositeHint" xml:space="preserve"><value>Preview background is baked into an opaque PNG.</value></data>
-  <data name="Ready" xml:space="preserve"><value>Ready</value></data>
-  <data name="Loading" xml:space="preserve"><value>Opening sprite…</value></data>
-  <data name="Exporting" xml:space="preserve"><value>Exporting PNG…</value></data>
-  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
-  <data name="Exported" xml:space="preserve"><value>PNG exported.</value></data>
-  <data name="Error" xml:space="preserve"><value>Operation failed. Check the path or file, then retry.</value></data>
-  <data name="InvalidColor" xml:space="preserve"><value>Enter a color as #RRGGBB.</value></data>
-  <data name="SpriteFiles" xml:space="preserve"><value>GoldSrc SPR files</value></data>
-  <data name="PngFiles" xml:space="preserve"><value>PNG images</value></data>
-  <data name="ChooseFolder" xml:space="preserve"><value>Choose PNG output folder</value></data>
-  <data name="FrameLabel" xml:space="preserve"><value>Frame {0} · entry {1}</value></data>
-  <data name="GroupFrameLabel" xml:space="preserve"><value>Frame {0} · group {1} / child {2}</value></data>
-  <data name="StatusFrame" xml:space="preserve"><value>{0} / {1} · {2} × {3} px</value></data>
-  <data name="Version" xml:space="preserve"><value>Version</value></data>
-  <data name="Orientation" xml:space="preserve"><value>Orientation</value></data>
-  <data name="TextureFormat" xml:space="preserve"><value>Texture format</value></data>
-  <data name="Bounds" xml:space="preserve"><value>Header maximum</value></data>
-  <data name="Radius" xml:space="preserve"><value>Bounding radius</value></data>
-  <data name="Beam" xml:space="preserve"><value>Beam length</value></data>
-  <data name="Sync" xml:space="preserve"><value>Sync type</value></data>
-  <data name="EntryCount" xml:space="preserve"><value>Entries / flat frames</value></data>
-  <data name="PaletteCount" xml:space="preserve"><value>Palette colors</value></data>
-  <data name="FrameSize" xml:space="preserve"><value>Frame size</value></data>
-  <data name="FrameOrigin" xml:space="preserve"><value>Stored origin (X, Y)</value></data>
-  <data name="Duration" xml:space="preserve"><value>Viewer duration (s)</value></data>
-  <data name="Intervals" xml:space="preserve"><value>Stored cumulative times (s)</value></data>
-  <data name="TimingHint" xml:space="preserve"><value>Singles use viewer FPS. Group durations come from the file.</value></data>
-  <data name="ShortcutHint" xml:space="preserve"><value>Wheel: zoom · Middle drag: pan · F: fit · Space: play</value></data>
-  <data name="MultipleFiles" xml:space="preserve"><value>Only the first dropped file is opened.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Preferences</value></data>
-  <data name="ViewOptions" xml:space="preserve"><value>View</value></data>
-  <data name="ExportSettings" xml:space="preserve"><value>PNG export settings</value></data>
-  <data name="TimingSettings" xml:space="preserve"><value>Playback settings</value></data>
-  <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
-  <data name="MenuView" xml:space="preserve"><value>_View</value></data>
-  <data name="MenuPlayback" xml:space="preserve"><value>_Playback</value></data>
-  <data name="MenuSettings" xml:space="preserve"><value>_Settings</value></data>
-  <data name="SpriteDetails" xml:space="preserve"><value>Sprite details…</value></data>
-  <data name="Close" xml:space="preserve"><value>Close</value></data>
-  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>GoldSrc Sprite Studio</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open SPR…</value>
+  </data>
+  <data name="ExportFrame" xml:space="preserve">
+    <value>Export PNG…</value>
+  </data>
+  <data name="ExportAll" xml:space="preserve">
+    <value>Export all…</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Frames" xml:space="preserve">
+    <value>Frames</value>
+  </data>
+  <data name="Properties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Palette" xml:space="preserve">
+    <value>Palette · original RGB</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Open a sprite, or start from images</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Open an existing SPR, or choose Import images from the File menu to create one from PNG or BMP.</value>
+  </data>
+  <data name="PhaseHint" xml:space="preserve">
+    <value>SPR v2 · Editor</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Loop" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Speed" xml:space="preserve">
+    <value>Speed ×</value>
+  </data>
+  <data name="SingleFps" xml:space="preserve">
+    <value>Single FPS</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Black" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Checker" xml:space="preserve">
+    <value>Checker</value>
+  </data>
+  <data name="Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="Nearest" xml:space="preserve">
+    <value>Nearest</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ExportMode" xml:space="preserve">
+    <value>PNG mode</value>
+  </data>
+  <data name="Raw" xml:space="preserve">
+    <value>Original RGBA</value>
+  </data>
+  <data name="Composite" xml:space="preserve">
+    <value>Composite background</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>Replace existing PNGs</value>
+  </data>
+  <data name="RawHint" xml:space="preserve">
+    <value>Additive RGB is preserved; PNG alpha cannot encode additive blending.</value>
+  </data>
+  <data name="CompositeHint" xml:space="preserve">
+    <value>Preview background is baked into an opaque PNG.</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Opening sprite…</value>
+  </data>
+  <data name="Exporting" xml:space="preserve">
+    <value>Exporting PNG…</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>PNG exported.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Operation failed. Check the path or file, then retry.</value>
+  </data>
+  <data name="InvalidColor" xml:space="preserve">
+    <value>Enter a color as #RRGGBB.</value>
+  </data>
+  <data name="SpriteFiles" xml:space="preserve">
+    <value>GoldSrc SPR files</value>
+  </data>
+  <data name="PngFiles" xml:space="preserve">
+    <value>PNG images</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>Choose PNG output folder</value>
+  </data>
+  <data name="FrameLabel" xml:space="preserve">
+    <value>Frame {0} · entry {1}</value>
+  </data>
+  <data name="GroupFrameLabel" xml:space="preserve">
+    <value>Frame {0} · group {1} / child {2}</value>
+  </data>
+  <data name="StatusFrame" xml:space="preserve">
+    <value>{0} / {1} · {2} × {3} px</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Orientation" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="TextureFormat" xml:space="preserve">
+    <value>Texture format</value>
+  </data>
+  <data name="Bounds" xml:space="preserve">
+    <value>Header maximum</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>Bounding radius</value>
+  </data>
+  <data name="Beam" xml:space="preserve">
+    <value>Beam length</value>
+  </data>
+  <data name="Sync" xml:space="preserve">
+    <value>Sync type</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>Entries / flat frames</value>
+  </data>
+  <data name="PaletteCount" xml:space="preserve">
+    <value>Palette colors</value>
+  </data>
+  <data name="FrameSize" xml:space="preserve">
+    <value>Frame size</value>
+  </data>
+  <data name="FrameOrigin" xml:space="preserve">
+    <value>Stored origin (X, Y)</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Viewer duration (s)</value>
+  </data>
+  <data name="Intervals" xml:space="preserve">
+    <value>Stored cumulative times (s)</value>
+  </data>
+  <data name="TimingHint" xml:space="preserve">
+    <value>Singles use viewer FPS. Group durations come from the file.</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Wheel: zoom · Middle drag: pan · F: fit · Space: play</value>
+  </data>
+  <data name="MultipleFiles" xml:space="preserve">
+    <value>Only the first dropped file is opened.</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="ViewOptions" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="ExportSettings" xml:space="preserve">
+    <value>PNG export settings</value>
+  </data>
+  <data name="TimingSettings" xml:space="preserve">
+    <value>Playback settings</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>_View</value>
+  </data>
+  <data name="MenuPlayback" xml:space="preserve">
+    <value>_Playback</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>_Settings</value>
+  </data>
+  <data name="SpriteDetails" xml:space="preserve">
+    <value>Sprite details…</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="NewSprite" xml:space="preserve">
+    <value>New sprite</value>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Untitled.spr</value>
+  </data>
+  <data name="SaveSprite" xml:space="preserve">
+    <value>Save SPR</value>
+  </data>
+  <data name="SaveAs" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="EditMenu" xml:space="preserve">
+    <value>_Edit</value>
+  </data>
+  <data name="ImportImages" xml:space="preserve">
+    <value>Import images…</value>
+  </data>
+  <data name="ReplaceImage" xml:space="preserve">
+    <value>Replace selected frame…</value>
+  </data>
+  <data name="DeleteFrame" xml:space="preserve">
+    <value>Delete frame</value>
+  </data>
+  <data name="MoveFrameUp" xml:space="preserve">
+    <value>Move frame up</value>
+  </data>
+  <data name="MoveFrameDown" xml:space="preserve">
+    <value>Move frame down</value>
+  </data>
+  <data name="MoveEntryUp" xml:space="preserve">
+    <value>Move whole entry up</value>
+  </data>
+  <data name="MoveEntryDown" xml:space="preserve">
+    <value>Move whole entry down</value>
+  </data>
+  <data name="EditHeader" xml:space="preserve">
+    <value>Sprite properties</value>
+  </data>
+  <data name="EditFrame" xml:space="preserve">
+    <value>Frame properties</value>
+  </data>
+  <data name="EditPalette" xml:space="preserve">
+    <value>Edit shared palette color</value>
+  </data>
+  <data name="EditGroup" xml:space="preserve">
+    <value>Group consecutive frames</value>
+  </data>
+  <data name="ConfirmEdit" xml:space="preserve">
+    <value>Confirm change</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="UnsavedChanges" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="UnsavedChangesMessage" xml:space="preserve">
+    <value>Save your changes? Discard loses unsaved changes.</value>
+  </data>
+  <data name="BoundingRadius" xml:space="preserve">
+    <value>Bounding radius</value>
+  </data>
+  <data name="BeamLength" xml:space="preserve">
+    <value>Beam length</value>
+  </data>
+  <data name="SyncType" xml:space="preserve">
+    <value>Sync type</value>
+  </data>
+  <data name="OriginX" xml:space="preserve">
+    <value>Stored origin X</value>
+  </data>
+  <data name="OriginY" xml:space="preserve">
+    <value>Stored origin Y</value>
+  </data>
+  <data name="FrameDuration" xml:space="preserve">
+    <value>Duration in group (seconds)</value>
+  </data>
+  <data name="GroupDurationHint" xml:space="preserve">
+    <value>Only group timing is stored. Single-frame FPS is a viewer setting.</value>
+  </data>
+  <data name="PaletteAllFramesWarning" xml:space="preserve">
+    <value>Shared colors affect every frame. Alpha Test reserves 255 for transparency; Index Alpha uses color 255 as its tint.</value>
+  </data>
+  <data name="PaletteIndex" xml:space="preserve">
+    <value>Palette index</value>
+  </data>
+  <data name="RgbColor" xml:space="preserve">
+    <value>RGB color (#RRGGBB)</value>
+  </data>
+  <data name="GroupFrameCount" xml:space="preserve">
+    <value>Frame count from selection</value>
+  </data>
+  <data name="FormatChangeWarning" xml:space="preserve">
+    <value>Changing texture format reinterprets the existing indices. This operation does not requantize them.</value>
+  </data>
+  <data name="ImportLossWarning" xml:space="preserve">
+    <value>Alpha Test makes transparency binary. Index Alpha uses one tint. Review the preview before applying.</value>
+  </data>
+  <data name="KeepExistingPalette" xml:space="preserve">
+    <value>Keep existing palette (leave other frames unchanged)</value>
+  </data>
+  <data name="RegeneratePaletteWarning" xml:space="preserve">
+    <value>Disabling this option requantizes all frames and regenerates the shared palette. Undo is available.</value>
+  </data>
+  <data name="AlphaThreshold" xml:space="preserve">
+    <value>Alpha threshold (lower values become transparent)</value>
+  </data>
+  <data name="IndexAlphaTint" xml:space="preserve">
+    <value>Index Alpha tint</value>
+  </data>
+  <data name="ImportPreviewRequired" xml:space="preserve">
+    <value>Create a preview for the current settings.</value>
+  </data>
+  <data name="ImportPreviewBusy" xml:space="preserve">
+    <value>Preparing preview…</value>
+  </data>
+  <data name="ImportPreviewReady" xml:space="preserve">
+    <value>Review the preview, then apply.</value>
+  </data>
+  <data name="ImportPreviewFailed" xml:space="preserve">
+    <value>Cannot create preview. Check the images, texture format and settings.</value>
+  </data>
+  <data name="EditorInvalidNumbers" xml:space="preserve">
+    <value>Check the number, color and timing ranges.</value>
+  </data>
+  <data name="CreateGroup" xml:space="preserve">
+    <value>Group frames…</value>
+  </data>
+  <data name="Ungroup" xml:space="preserve">
+    <value>Ungroup…</value>
+  </data>
+  <data name="UngroupWarning" xml:space="preserve">
+    <value>Ungrouping removes stored per-frame timing. Continue?</value>
+  </data>
+  <data name="RegeneratePalette" xml:space="preserve">
+    <value>Regenerate shared palette…</value>
+  </data>
+  <data name="SavingSprite" xml:space="preserve">
+    <value>Saving SPR…</value>
+  </data>
+  <data name="ImportingImages" xml:space="preserve">
+    <value>Processing images…</value>
+  </data>
+  <data name="ApplyingEdit" xml:space="preserve">
+    <value>Applying edit…</value>
+  </data>
+  <data name="Modified" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="EditFailed" xml:space="preserve">
+    <value>Cannot apply edit. Check frame/group boundaries, timing, palette and texture format.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Save failed before replacement. Check permissions or external changes, or save to a new file.</value>
+  </data>
+  <data name="ImageFiles" xml:space="preserve">
+    <value>PNG and BMP images</value>
+  </data>
+  <data name="LastFrameRequired" xml:space="preserve">
+    <value>The last frame cannot be deleted.</value>
+  </data>
+  <data name="SpriteOrientationParallelUpright" xml:space="preserve">
+    <value>Screen-parallel upright</value>
+  </data>
+  <data name="SpriteOrientationFacingUpright" xml:space="preserve">
+    <value>Facing upright</value>
+  </data>
+  <data name="SpriteOrientationParallel" xml:space="preserve">
+    <value>Screen-parallel</value>
+  </data>
+  <data name="SpriteOrientationOriented" xml:space="preserve">
+    <value>Oriented</value>
+  </data>
+  <data name="SpriteOrientationParallelOriented" xml:space="preserve">
+    <value>Screen-parallel oriented</value>
+  </data>
+  <data name="SpriteTextureFormatNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="SpriteTextureFormatAdditive" xml:space="preserve">
+    <value>Additive</value>
+  </data>
+  <data name="SpriteTextureFormatIndexAlpha" xml:space="preserve">
+    <value>Index Alpha</value>
+  </data>
+  <data name="SpriteTextureFormatAlphaTest" xml:space="preserve">
+    <value>Alpha Test</value>
+  </data>
+  <data name="SpriteSyncTypeSynchronized" xml:space="preserve">
+    <value>Synchronized</value>
+  </data>
+  <data name="SpriteSyncTypeRandom" xml:space="preserve">
+    <value>Random phase (stored)</value>
+  </data>
+  <data name="FrameProperties" xml:space="preserve">
+    <value>Frames and groups</value>
+  </data>
+  <data name="UseColorKey" xml:space="preserve"><value>Make the specified RGB transparent (Alpha Test)</value></data>
+  <data name="ColorKeyRgb" xml:space="preserve"><value>Transparent RGB</value></data>
+  <data name="UseLuminanceAlpha" xml:space="preserve"><value>Create alpha from luminance (Index Alpha)</value></data>
+  <data name="TransparencySource" xml:space="preserve"><value>BMP and transparency source</value></data>
+  <data name="TransparencySourceHint" xml:space="preserve"><value>Disabled by default. Color key requires an exact RGB match and a threshold of at least 1. Luminance multiplies the original alpha. Palette regeneration also applies these options to existing frames.</value></data>
 </root>

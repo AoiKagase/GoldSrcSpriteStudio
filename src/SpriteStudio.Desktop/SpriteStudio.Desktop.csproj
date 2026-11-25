@@ -4,6 +4,9 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <AvaloniaXamlCreateSourceInfo>false</AvaloniaXamlCreateSourceInfo>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SpriteStudio.Application/SpriteStudio.Application.csproj" />

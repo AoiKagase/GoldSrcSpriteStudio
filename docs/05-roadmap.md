@@ -18,10 +18,10 @@
 ゲート：F01–F07を満たし、破損入力でクラッシュしない。既存ファイルを書き換えない。
 
 ## Phase 2：エディター
-- [ ] Writer、round-trip、保存の安全性、engine compatibility validation。
-- [ ] 新規作成、PNG/BMP import、共有パレット、透明予約色、減色。
-- [ ] フレーム・グループ編集、原点/ヘッダー変更、履歴、未保存警告。
-- [ ] CLI validateとconvert（仕様確定後）。
+- [x] Writer、round-trip、保存の安全性、構造検証。商用エンジン実表示（T15）は未確認として記録。
+- [x] 新規作成、PNG/BMP import、共有パレット、透明予約色、減色。
+- [x] フレーム・グループ編集、原点/ヘッダー変更、履歴、未保存警告。
+- [x] CLI validate。convertは仕様未確定のためPhase 2対象外（設計spec参照）。
 ゲート：F08–F10、合成fixture再読込同値、実ゲームで代表的sprite確認。未確認ならリリースノートへ明記。
 
 ## Phase 3：素材管理
@@ -40,4 +40,7 @@
 ## 2026-11-25 検証記録
 Phase 0・1はローカル受入を完了。Release build警告0、61test成功、GUI/CLIのwin-x64 self-contained publishと発行後locked restore成功。
 ユーザー所有SPRは223/223、931frameを読み取り・描画し、全入力SHA-256不変。Normalとgroupは合成fixtureによる検証。
-実装・検証内容、実機GUI手動操作や商用エンジン描画の未確認事項は`IMPLEMENTATION_STATUS.md`とADR0001〜0003へ記録。Phase 2以降は未着手。
+実装・検証内容、実機GUI手動操作や商用エンジン描画の未確認事項は`IMPLEMENTATION_STATUS.md`とADR0001〜0003へ記録。この記録はPhase 1時点。Phase 2の最新結果はIMPLEMENTATION_STATUS.mdの冒頭を参照。
+
+## Phase 2の検証（2026-11-25）
+F08–F10の自動検証136件、実素材223件の保存byte一致と原本不変を確認。T15は未実施で、エンジン認証済みリリースとは扱わない。Phase 3の開始はユーザー判断。

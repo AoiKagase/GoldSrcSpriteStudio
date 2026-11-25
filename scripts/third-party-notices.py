@@ -26,4 +26,4 @@ for name,version in sorted(packages.items(),key=lambda x:x[0].lower()):
             target=destination/name/version/source.relative_to(package)
             target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 (root/'docs/THIRD_PARTY_NOTICES.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
-print(f'Listed {len(packages)} exact runtime packages; retained license notices in {destination}.')
+print(f'Listed {len(packages)} exact runtime packages; retained license notices in artifacts/third-party.')

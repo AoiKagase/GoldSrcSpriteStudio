@@ -61,6 +61,7 @@ public sealed class EditorDialogTests
             Find<TextBox>(dialog, "PaletteIndexInput").Text = "256";
             Assert.False(Find<Button>(dialog, "ApplyButton").IsEnabled);
             Find<TextBox>(dialog, "PaletteIndexInput").Text = "4";
+            Assert.Equal("#04FB02", Find<TextBox>(dialog, "ColorInput").Text!.ToUpperInvariant());
             Find<TextBox>(dialog, "ColorInput").Text = "#123456";
             Click(dialog, "ApplyButton");
             Assert.Equal(new PaletteEdit(4, new(18, 52, 86)), await palette);
@@ -68,6 +69,8 @@ public sealed class EditorDialogTests
             var group = EditorDialogs.GroupAsync(owner, new(), 3);
             dialog = Assert.Single(owner.OwnedWindows);
             Find<TextBox>(dialog, "CountInput").Text = "4";
+            Assert.False(Find<Button>(dialog, "ApplyButton").IsEnabled);
+            Find<TextBox>(dialog, "CountInput").Text = "1";
             Assert.False(Find<Button>(dialog, "ApplyButton").IsEnabled);
             Find<TextBox>(dialog, "CountInput").Text = "2";
             Click(dialog, "ApplyButton"); Assert.Equal(2, (await group)!.Count);
@@ -189,6 +192,48 @@ public sealed class EditorDialogTests
             Assert.False(Find<Button>(dialog, "PreviewButton").IsEnabled);
             Find<ComboBox>(dialog, "FormatInput").SelectedIndex = 0;
             Assert.False(Find<TextBox>(dialog, "ThresholdInput").IsEnabled);
+            Assert.True(Find<Button>(dialog, "PreviewButton").IsEnabled);
+            dialog.Close(); Assert.Null(await pending);
+        }
+        finally { owner.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task BmpTransparencyIsExplicitAndInactiveFieldsDoNotBlockPreview()
+    {
+        var owner = new Window(); owner.Show();
+        try
+        {
+            var pending = EditorDialogs.ImportAsync(owner, new(), new(false, SpriteTextureFormat.AlphaTest, 1),
+                (_, _) => Task.FromResult(new RgbaImage(1, 1, [0, 0, 255, 0])));
+            var dialog = Assert.Single(owner.OwnedWindows);
+            Assert.False(Find<CheckBox>(dialog, "ColorKeyInput").IsChecked);
+            Assert.False(Find<CheckBox>(dialog, "LuminanceInput").IsChecked);
+            Find<TextBox>(dialog, "ColorKeyRgbInput").Text = "invalid";
+            Assert.True(Find<Button>(dialog, "PreviewButton").IsEnabled);
+            Find<CheckBox>(dialog, "ColorKeyInput").IsChecked = true;
+            Assert.False(Find<Button>(dialog, "PreviewButton").IsEnabled);
+            Find<TextBox>(dialog, "ColorKeyRgbInput").Text = "#0000FF";
+            Find<TextBox>(dialog, "ThresholdInput").Text = "0";
+            Assert.False(Find<Button>(dialog, "PreviewButton").IsEnabled);
+            Find<TextBox>(dialog, "ThresholdInput").Text = "128";
+            Click(dialog, "PreviewButton");
+            for (var i = 0; i < 100 && !Find<Button>(dialog, "ApplyButton").IsEnabled; i++)
+                await Task.Delay(10, TestContext.Current.CancellationToken);
+            Assert.True(Find<Button>(dialog, "ApplyButton").IsEnabled);
+            Find<TextBox>(dialog, "ColorKeyRgbInput").Text = "#FF00FF";
+            Assert.False(Find<Button>(dialog, "ApplyButton").IsEnabled);
+            Find<ComboBox>(dialog, "FormatInput").SelectedIndex = (int)SpriteTextureFormat.IndexAlpha;
+            Assert.False(Find<CheckBox>(dialog, "ColorKeyInput").IsEnabled);
+            Assert.True(Find<CheckBox>(dialog, "LuminanceInput").IsEnabled);
+            dialog.Close(); Assert.Null(await pending);
+
+            pending = EditorDialogs.ImportAsync(owner, new(), new(true, SpriteTextureFormat.IndexAlpha, 1, ExistingTint: new(12, 34, 56)),
+                (_, _) => Task.FromResult(new RgbaImage(1, 1, [0, 0, 0, 255])));
+            dialog = Assert.Single(owner.OwnedWindows);
+            Assert.False(Find<TextBox>(dialog, "TintInput").IsEnabled);
+            Assert.Equal("#0C2238", Find<TextBox>(dialog, "TintInput").Text);
+            Find<TextBox>(dialog, "TintInput").Text = "invalid";
             Assert.True(Find<Button>(dialog, "PreviewButton").IsEnabled);
             dialog.Close(); Assert.Null(await pending);
         }

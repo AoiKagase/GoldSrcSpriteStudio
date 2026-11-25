@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
         Closed += OnClosed;
         ViewModel.PropertyChanged += OnModelChanged;
         ApplyTheme();
+        Closing += OnEditorClosing;
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
@@ -41,6 +42,7 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         timer.Stop(); timer.Tick -= OnTick;
+        Closing -= OnEditorClosing;
         ViewModel.PropertyChanged -= OnModelChanged;
         ViewModel.Dispose();
     }
@@ -56,6 +58,7 @@ public sealed partial class MainWindow : Window
     private async void OpenClicked(object? sender, RoutedEventArgs e) => await ChooseOpenAsync();
     private async Task ChooseOpenAsync()
     {
+        if (!await CanLeaveDocumentAsync()) return;
         try
         {
             var files = await StorageProvider.OpenFilePickerAsync(new()
@@ -127,13 +130,27 @@ public sealed partial class MainWindow : Window
     }
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        var file = e.DataTransfer.TryGetFiles()?.FirstOrDefault();
-        if (file?.TryGetLocalPath() is { } path)
+        if (ViewModel.IsBusy) return;
+        var paths = e.DataTransfer.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray() ?? [];
+        if (paths.Length != 0 && paths.All(path => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".bmp"))
+            await ImportFilesAsync(paths, false);
+        else if (paths.FirstOrDefault() is { } path && await CanLeaveDocumentAsync())
         { await ViewModel.OpenPathAsync(path); PreviewSurface.Fit(); }
         e.Handled = true;
     }
     private async void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            switch (e.Key)
+            {
+                case Key.N: e.Handled = true; await NewDocumentAsync(); return;
+                case Key.S: e.Handled = true; await SaveCurrentAsync(e.KeyModifiers.HasFlag(KeyModifiers.Shift)); return;
+                case Key.I: e.Handled = true; await ChooseImagesAsync(false); return;
+                case Key.Z when !IsEditingText(e.Source): e.Handled = true; ViewModel.UndoEdit(); return;
+                case Key.Y when !IsEditingText(e.Source): e.Handled = true; ViewModel.RedoEdit(); return;
+            }
+        }
         if (e.Key == Key.O && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         { e.Handled = true; await ChooseOpenAsync(); return; }
         if (e.KeyModifiers != KeyModifiers.None) return;
@@ -141,6 +158,7 @@ public sealed partial class MainWindow : Window
         if (e.Source is Visual visual && (visual is TextBox || visual.FindAncestorOfType<TextBox>() is not null || visual is NumericUpDown || visual.FindAncestorOfType<NumericUpDown>() is not null || visual is ComboBox || visual.FindAncestorOfType<ComboBox>() is not null)) return;
         switch (e.Key)
         {
+            case Key.Delete: DeleteFrameClicked(this, e); e.Handled = true; break;
             case Key.Space: ViewModel.TogglePlayback(); e.Handled = true; break;
             case Key.Left: ViewModel.MoveFrame(-1); e.Handled = true; break;
             case Key.Right: ViewModel.MoveFrame(1); e.Handled = true; break;

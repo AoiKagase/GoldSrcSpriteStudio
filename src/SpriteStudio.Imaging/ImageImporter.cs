@@ -10,9 +10,10 @@ public static class ImageImporter
     private static readonly uint[] CrcTable = CreateCrcTable();
 
     /// <summary>Reads a static PNG or BMP as straight RGBA without closing the caller's stream.</summary>
-    public static RgbaImage Read(Stream source, CancellationToken cancellationToken = default)
+    public static RgbaImage Read(Stream source, CancellationToken cancellationToken = default, long maxPixels = 64L * 1024 * 1024)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (maxPixels is < 1 or > 64L * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(maxPixels));
         cancellationToken.ThrowIfCancellationRequested();
         if (!source.CanRead) throw new ArgumentException("The source must be readable.", nameof(source));
         if (source.CanSeek && (source.Length - source.Position is < 0 or > MaxSourceBytes))
@@ -28,13 +29,13 @@ public static class ImageImporter
             buffer.Write(block, 0, count);
         }
         var bytes = buffer.GetBuffer().AsSpan(0, checked((int)buffer.Length));
-        ValidateContainer(bytes, cancellationToken);
+        ValidateContainer(bytes, cancellationToken, maxPixels);
         using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data) ?? throw new InvalidDataException("Invalid image data.");
         if (codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Bmp) || codec.FrameCount > 1)
             throw new InvalidDataException("Only static PNG and BMP images are supported.");
         var info = codec.Info;
-        ValidateDimensions(info.Width, info.Height);
+        ValidateDimensions(info.Width, info.Height, maxPixels);
         cancellationToken.ThrowIfCancellationRequested();
         var outputInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(outputInfo);
@@ -48,13 +49,13 @@ public static class ImageImporter
         return new(info.Width, info.Height, pixels);
     }
 
-    private static void ValidateDimensions(int width, int height)
+    private static void ValidateDimensions(int width, int height, long maxPixels)
     {
-        if (width is < 1 or > 4096 || height is < 1 or > 4096 || (long)width * height > 64L * 1024 * 1024)
+        if (width is < 1 or > 4096 || height is < 1 or > 4096 || (long)width * height > maxPixels)
             throw new InvalidDataException("Invalid image dimensions or pixel budget.");
     }
 
-    private static void ValidateContainer(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken)
+    private static void ValidateContainer(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken, long maxPixels)
     {
         if (bytes.Length >= 26 && bytes[0] == 'B' && bytes[1] == 'M')
         {
@@ -64,7 +65,7 @@ public static class ImageImporter
             var width = BinaryPrimitives.ReadInt32LittleEndian(bytes[18..]);
             var height = BinaryPrimitives.ReadInt32LittleEndian(bytes[22..]);
             if (height == int.MinValue) throw new InvalidDataException("Invalid BMP height.");
-            ValidateDimensions(width, Math.Abs(height));
+            ValidateDimensions(width, Math.Abs(height), maxPixels);
             return;
         }
         ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -80,7 +81,7 @@ public static class ImageImporter
             if (first)
             {
                 if (!type.SequenceEqual("IHDR"u8) || length != 13) throw new InvalidDataException("Invalid PNG header.");
-                ValidateDimensions(BinaryPrimitives.ReadInt32BigEndian(bytes[(offset + 8)..]), BinaryPrimitives.ReadInt32BigEndian(bytes[(offset + 12)..]));
+                ValidateDimensions(BinaryPrimitives.ReadInt32BigEndian(bytes[(offset + 8)..]), BinaryPrimitives.ReadInt32BigEndian(bytes[(offset + 12)..]), maxPixels);
                 first = false;
             }
             if (type.SequenceEqual("acTL"u8) || type.SequenceEqual("fcTL"u8) || type.SequenceEqual("fdAT"u8))

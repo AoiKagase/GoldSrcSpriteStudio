@@ -17,8 +17,10 @@ public sealed record FrameEdit(int OriginX, int OriginY, float? DurationSeconds)
 public sealed record PaletteEdit(int Index, Rgb24 Color);
 public sealed record GroupEdit(int Count, float DurationSeconds);
 public enum UnsavedChoice { Save, Discard, Cancel }
-public sealed record ImportDialogContext(bool HasDocument, SpriteTextureFormat Format, int FrameCount);
-public sealed record ImportChoice(SpriteTextureFormat Format, bool KeepPalette, byte AlphaThreshold, Rgb24 Tint);
+public sealed record ImportDialogContext(bool HasDocument, SpriteTextureFormat Format, int FrameCount, bool RegenerateOnly = false,
+    Rgb24? ExistingTint = null);
+public sealed record ImportChoice(SpriteTextureFormat Format, bool KeepPalette, byte AlphaThreshold, Rgb24 Tint,
+    Rgb24? ColorKey = null, bool LuminanceAlpha = false);
 
 public static class EditorDialogs
 {
@@ -88,7 +90,7 @@ public static class EditorDialogs
         modal.Hint("GroupDurationHint");
         return modal.Form(() =>
         {
-            if (!Integer(count, out var n) || n < 1 || n > maximumCount || !Float(duration, out var seconds) || seconds <= 0) return null;
+            if (!Integer(count, out var n) || n < 2 || n > maximumCount || !Float(duration, out var seconds) || seconds <= 0) return null;
             float previous = 0;
             for (var i = 0; i < n; i++)
             {
@@ -129,16 +131,26 @@ public static class EditorDialogs
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(preview);
-        var modal = new Modal(owner, strings, "ImportImages", 760);
+        var modal = new Modal(owner, strings, context.RegenerateOnly ? "RegeneratePalette" : "ImportImages", 760);
         modal.Window.Width = 700; modal.Window.MinWidth = 480; modal.Window.MinHeight = 420;
         modal.Hint("ImportLossWarning");
         var format = modal.Enumeration<SpriteTextureFormat>("TextureFormat", "FormatInput", context.HasDocument ? (int)context.Format : 3);
         var keepPalette = new CheckBox { Name = "KeepPaletteInput", Content = Label(strings, "KeepExistingPalette"),
-            IsChecked = context.HasDocument, IsVisible = context.HasDocument };
+            IsChecked = context.HasDocument && !context.RegenerateOnly, IsVisible = context.HasDocument && !context.RegenerateOnly };
         modal.Body.Children.Add(keepPalette);
         var regenerateWarning = modal.Hint("RegeneratePaletteWarning");
         var threshold = modal.Input("AlphaThreshold", "ThresholdInput", "128");
-        var tint = modal.Input("IndexAlphaTint", "TintInput", "#FFFFFF");
+        var tint = modal.Input("IndexAlphaTint", "TintInput", Hex(context.ExistingTint ?? new(255, 255, 255)));
+        var colorKey = new CheckBox { Name = "ColorKeyInput", Content = Label(strings, "UseColorKey"), IsChecked = false };
+        var keyRgb = new TextBox { Name = "ColorKeyRgbInput", Text = "#0000FF" };
+        AutomationProperties.SetName(keyRgb, Label(strings, "ColorKeyRgb"));
+        var luminance = new CheckBox { Name = "LuminanceInput", Content = Label(strings, "UseLuminanceAlpha"), IsChecked = false };
+        var sourceOptions = new StackPanel { Spacing = 8 };
+        sourceOptions.Children.Add(colorKey);
+        sourceOptions.Children.Add(keyRgb);
+        sourceOptions.Children.Add(luminance);
+        sourceOptions.Children.Add(new TextBlock { Text = Label(strings, "TransparencySourceHint"), TextWrapping = TextWrapping.Wrap });
+        modal.Body.Children.Add(new Expander { Header = Label(strings, "TransparencySource"), Content = sourceOptions });
         var surface = new PreviewControl { Name = "ImportPreview", Height = 200, MinHeight = 120, ShowOrigin = false,
             Settings = new(BackgroundKind.Checker) };
         modal.Body.Children.Add(surface);
@@ -163,10 +175,21 @@ public static class EditorDialogs
             if (format.SelectedIndex < 0 || format.SelectedIndex > 3) return null;
             var alpha = 128;
             var rgb = new Rgb24(255, 255, 255);
-            if (format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest && (!Integer(threshold, out alpha) || alpha is < 0 or > 255)) return null;
-            if (format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha && !Color(tint, out rgb)) return null;
             var keep = context.HasDocument && keepPalette.IsChecked == true;
-            return new(keep ? context.Format : (SpriteTextureFormat)format.SelectedIndex, keep, (byte)alpha, rgb);
+            if (format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest && (!Integer(threshold, out alpha) || alpha is < 0 or > 255)) return null;
+            if (format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha)
+            {
+                if (keep) rgb = context.ExistingTint ?? rgb;
+                else if (!Color(tint, out rgb)) return null;
+            }
+            Rgb24? key = null;
+            if (format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest && colorKey.IsChecked == true)
+            {
+                if (alpha == 0 || !Color(keyRgb, out var value)) return null;
+                key = value;
+            }
+            return new(keep ? context.Format : (SpriteTextureFormat)format.SelectedIndex, keep, (byte)alpha, rgb,
+                key, format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha && luminance.IsChecked == true);
         }
 
         void Invalidate()
@@ -181,7 +204,10 @@ public static class EditorDialogs
             if (keep) format.SelectedIndex = (int)context.Format;
             regenerateWarning.IsVisible = context.HasDocument && !keep;
             threshold.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
-            tint.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
+            tint.IsEnabled = !keep && format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
+            colorKey.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
+            keyRgb.IsEnabled = colorKey.IsEnabled && colorKey.IsChecked == true;
+            luminance.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
             previewButton.IsEnabled = ReadChoice() is not null;
             status.Text = Label(strings, previewButton.IsEnabled ? "ImportPreviewRequired" : "EditorInvalidNumbers");
         }
@@ -223,7 +249,7 @@ public static class EditorDialogs
             finally { if (ReferenceEquals(active, cancellation)) active = null; }
         }
 
-        foreach (var control in new Control[] { format, keepPalette, threshold, tint }) Watch(control, Invalidate);
+        foreach (var control in new Control[] { format, keepPalette, threshold, tint, colorKey, keyRgb, luminance }) Watch(control, Invalidate);
         modal.Window.Closed += (_, _) => { closed = true; generation++; active?.Cancel(); active = null; };
         Invalidate();
         await modal.Show();

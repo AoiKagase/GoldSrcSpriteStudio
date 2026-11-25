@@ -4,7 +4,7 @@ using SpriteStudio.Formats;
 
 namespace SpriteStudio.Application;
 
-public sealed record OpenedSprite(string SourcePath, SpriteDocument Document);
+public sealed record OpenedSprite(string SourcePath, SpriteDocument Document, string? SourceHash = null);
 
 public sealed class SpriteService
 {
@@ -14,7 +14,9 @@ public sealed class SpriteService
             cancellationToken.ThrowIfCancellationRequested();
             var fullPath = Path.GetFullPath(path);
             using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return new OpenedSprite(fullPath, SprDecoder.Read(stream, cancellationToken: cancellationToken));
+        var document = SprDecoder.Read(stream, cancellationToken: cancellationToken);
+        stream.Position = 0;
+        return new OpenedSprite(fullPath, document, SpriteSaveService.Fingerprint(stream, cancellationToken));
         }, cancellationToken);
 
     public Task ExportAsync(OpenedSprite sprite, int frameIndex, string path, RenderSettings? settings = null, bool overwrite = false, CancellationToken cancellationToken = default)
@@ -41,7 +43,7 @@ public sealed class SpriteService
     private static void ValidateTarget(OpenedSprite sprite, string path, bool overwrite)
     {
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        if (string.Equals(ResolvePath(path), ResolvePath(sprite.SourcePath), comparison))
+        if (sprite.SourcePath.Length != 0 && string.Equals(ResolvePath(path), ResolvePath(sprite.SourcePath), comparison))
             throw new IOException("Cannot export over the source sprite.");
         if (Directory.Exists(path)) throw new IOException("Output path is a directory.");
         if (!overwrite && File.Exists(path)) throw new IOException($"Output already exists: {path}");

@@ -80,7 +80,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     public bool IsEmpty => PreviewImage is null;
     public bool CanInteract => HasDocument && !IsBusy;
     public bool HasError => ErrorMessage.Length > 0;
-    public string FileName => Current is null ? "" : Path.GetFileName(Current.SourcePath);
+    public string FileName => Current is null ? "" : Current.SourcePath.Length == 0 ? Strings["Untitled"] : Path.GetFileName(Current.SourcePath);
     public string PlayLabel => Strings[IsPlaying ? "Pause" : "Play"];
     public string ZoomLabel => Zoom.ToString("P0", CultureInfo.InvariantCulture);
     public string ExportHint => Strings[ExportModeIndex == 0 ? "RawHint" : "CompositeHint"];
@@ -132,6 +132,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         try
         {
             var result = await service.OpenAsync(path, source.Token);
+            var nextEditor = await Task.Run(() => new SpriteEditSession(result.Document), source.Token);
             if (disposed || source.IsCancellationRequested || version != openVersion) return;
             var newFrames = result.Document.Flatten((double)SingleFps);
             var background = BackgroundIndex; var color = CustomColor;
@@ -140,7 +141,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
             if (disposed || source.IsCancellationRequested || version != openVersion) return;
             ++renderVersion; rendering?.Cancel(); pendingRender = null;
             frames = newFrames;
-            Current = result;
+            editor = nextEditor; Current = result;
             BuildClock(); RebuildFrameLabels();
             suppressSelection = true; SelectedFrameIndex = 0; suppressSelection = false;
             RefreshSelection();
@@ -203,7 +204,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         if (!CanInteract || frames.Length == 0) return;
         Pause(); SelectedFrameIndex = (SelectedFrameIndex + delta + frames.Length) % frames.Length;
     }
-    public void Cancel() { pendingRender = null; opening?.Cancel(); rendering?.Cancel(); exporting?.Cancel(); }
+    public void Cancel() { pendingRender = null; opening?.Cancel(); rendering?.Cancel(); exporting?.Cancel(); editing?.Cancel(); }
     public void ReportError(Exception error) { ErrorMessage = Strings["Error"] + "\n" + error.Message; Status = Strings["Ready"]; }
     public void Dispose()
     {
@@ -211,7 +212,12 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         disposed = true; lifetime.Cancel(); clock?.Pause(); lifetime.Dispose();
     }
     private void Pause() { clock?.Pause(); IsPlaying = false; }
-    private void ChangeBusy(int delta) { busyCount += delta; IsBusy = busyCount > 0; }
+    private void ChangeBusy(int delta)
+    {
+        if (delta > 0 && busyCount == 0) idleSignal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        busyCount += delta; IsBusy = busyCount > 0;
+        if (busyCount == 0) idleSignal?.TrySetResult();
+    }
     private void BuildClock()
     {
         clock = new AnimationClock(frames.Select(f => f.DurationSeconds).ToArray()) { Loop = Loop, Speed = (double)PlaybackSpeed };
@@ -222,6 +228,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(FrameStatus)); OnPropertyChanged(nameof(Metadata));
         OnPropertyChanged(nameof(Properties)); OnPropertyChanged(nameof(LastFrameIndex));
         OnPropertyChanged(nameof(FramePosition)); OnPropertyChanged(nameof(FileSummary));
+        RefreshEditor();
     }
     private void RebuildFrameLabels()
     {
@@ -293,6 +300,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     partial void OnLanguageIndexChanged(int value)
     {
         Strings.SetLanguage(value); RebuildFrameLabels(); RefreshSelection();
+        OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(PlayLabel)); OnPropertyChanged(nameof(ExportHint));
         Status = Strings["Ready"];
     }

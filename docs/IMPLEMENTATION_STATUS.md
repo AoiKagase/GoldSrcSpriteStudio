@@ -1,6 +1,31 @@
 # 実装状況（2026-11-25）
 
-## 到達点
+## 現在の到達点: Phase 2
+
+F08–F10を実装。SPR writerと保存、PNG/BMPからの新規作成・追加・置換、共有パレット生成、フレーム/group/原点/ヘッダー/パレット編集、Undo/Redo、未保存確認、CLI validateに対応する。機能と画面配置は独立に評価し、現在のダークUIとメニューを拡張した。Phase 3には着手していない。
+
+| 検証 | Phase 2の結果 |
+|---|---|
+| 自動テスト | 136成功（データ処理・CLI113、Avalonia headless23）、失敗0・skip0。4モード/groupのwriter、透明予約、BMP色キー/輝度alpha、保存失敗・外部変更・履歴・未保存確認・古いプレビューの拒否を含む。 |
+| 実素材の保存 | 223ファイル・931フレーム。外部一時保存先への保存後、223件すべてbyte一致・223原本のSHA-256不変、失敗0。素材は収録していない。集計: `artifacts/phase02-validation/real-roundtrip.json`。 |
+| GUI | 通常1240×820・最小960×640をheadlessで操作/撮影。新規/取り込み/編集/履歴/保存失敗/未保存確認と日本語・英語を確認。`artifacts/phase02-ui/`。ネイティブの手動操作とは区別する。 |
+| ビルド・配布 | 監査有効のlocked restore、Release build（警告0・エラー0）、GUI/CLI win-x64自己完結publish、発行後locked restore、最終136testが成功。依存方向検査成功、8projectで既知の脆弱パッケージ該当なし。 |
+
+設計判断はADR0007。保存は無変更インデックスとfloatビットを保持し、再減色は明示した取り込み/再生成だけで行う。安全上限・キャンセル・同一文書への確定を検証する。ピクセル直接描画、dither、BMP出力、CLI convert、一括素材管理は未実装。
+
+**未解決:** T15（商用GoldSrcで代表4モードとgroupを表示）は未実施。実素材にはNormal/groupがなく合成fixtureで検証した。実機ファイル選択・DPI100–200%・クリーンOS・他OS手動操作も未確認。読み書きの一致をエンジン描画の認証とは扱わない。ハッシュ検査と置換の間は敵対的競合への完全な原子的比較ではない。
+
+
+## Phase 2最終確認・発行物
+
+- 起動: `artifacts/publish/phase02/desktop/SpriteStudio.Desktop.exe`。CLI: `artifacts/publish/phase02/cli/SpriteStudio.Cli.exe`。旧発行物を置換せず別フォルダーへ発行した。README・設計資料・第三者通知と相対ファイル名のSHA256SUMSを添付する。正式リリース・署名・installerは行っていない。
+- CLI実プロセス19回、20フレームPNG出力、入力hash不変。発行CLIでもvalidate/info/export成功。発行GUIは合成SPRでinput idle・Responding・原本不変を確認した。非表示起動のため通常終了の確認とは区別し、ハーネス自身が生成したプロセスだけを停止した。
+- 発行GUI/CLIの自作DLL各5件、PDB/CodeView等計70パスを検査し、作業環境のパス混入0件。変更ソース・資料も実環境情報を検査した。将来の検証レポートは実パス・素材名・source hashを出さず匿名連番と集計を使う。検証ハーネスの変更は警告0のbuildと4モード合成データで動作確認した。以前に生成済みのローカル資料・Git履歴は削除/書き換えしていない。
+- 独立レビューでgroup最小個数、日本語/英語切替時の文書名、選択移動、float継続時間の無変更保持、再生成ダイアログを確認し、必要な修正を回帰テストで検証した。BMPの色キー/輝度alphaもデータ処理・ダイアログの追加テストで確認した。
+
+実行コマンドは`dotnet restore --locked-mode`、`dotnet build -c Release --no-restore`、`dotnet test -c Release --no-build --no-restore`、各projectの`dotnet publish -c Release -r win-x64 --self-contained true`、発行後のlocked restore、依存方向/CLI/GUIハーネス、脆弱性検査。SDKは固定wrapperで呼び出した。T15と実機DPI等の未検証項目は上記のとおり残る。
+
+## Phase 1の記録（以下は過去の結果）
 Phase 0・1の実装とローカル受入検証を完了。Phase 2以降は未着手。
 編集機能と導入済みSpriteExplorer 2.12の比較は`SPRITEEXPLORER_COMPARISON.md`を参照。現状は閲覧設定とPNG抽出までであり、SPR作成・変更・保存はできない。
 REA/Ghidraの結果取得を復旧し、ウィザード関連7関数の補助解析を実施。比較資料には観測・推定・未検証を区別し、実環境情報は環境変数/伏字で記録した。製品コードとPhase 2の実装状況は変更していない。

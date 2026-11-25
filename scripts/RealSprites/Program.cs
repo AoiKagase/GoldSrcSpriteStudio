@@ -19,7 +19,7 @@ var pixels = 0L;
 var files = Directory.GetFiles(inputDirectory, "*.spr", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint });
 foreach (var path in files.Order(StringComparer.OrdinalIgnoreCase))
 {
-    var name = Path.GetRelativePath(inputDirectory, path);
+    var sample = records.Count + failures.Count + 1;
     var before = Hash(path);
     try
     {
@@ -43,16 +43,16 @@ foreach (var path in files.Order(StringComparer.OrdinalIgnoreCase))
         }
         var after = Hash(path);
         if (before != after) throw new IOException("Source hash changed.");
-        records.Add(new { file = name, bytes = new FileInfo(path).Length, mode = doc.TextureFormat.ToString(), entries = doc.FrameEntries.Length, frames = frames.Length,
+        records.Add(new { sample, bytes = new FileInfo(path).Length, mode = doc.TextureFormat.ToString(), entries = doc.FrameEntries.Length, frames = frames.Length,
             groups = doc.FrameEntries.Count(e => e is FrameGroup), doc.MaxWidth, doc.MaxHeight, doc.Orientation, doc.SyncType,
-            openMilliseconds = stopwatch.Elapsed.TotalMilliseconds, sha256 = after, sourceUnchanged = true });
+            openMilliseconds = stopwatch.Elapsed.TotalMilliseconds, sourceUnchanged = true });
     }
     catch (Exception ex) when (ex is IOException or ArgumentException)
     {
-        failures.Add(new { file = name, error = ex.Message, code = (ex as SpriteFormatException)?.Code.ToString(), offset = (ex as SpriteFormatException)?.Offset, sourceUnchanged = before == Hash(path) });
+        failures.Add(new { sample, errorKind = ex.GetType().Name, code = (ex as SpriteFormatException)?.Code.ToString(), offset = (ex as SpriteFormatException)?.Offset, sourceUnchanged = before == Hash(path) });
     }
 }
-var report = new { checkedAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(9)), inputDirectory, files = files.Length,
+var report = new { checkedAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(9)), inputSource = "Runtime directory argument", files = files.Length,
     succeeded = records.Count, failed = failures.Count, frameCount, groupCount, totalIndexedPixels = pixels,
     previewBackgrounds = new[] { "raw", "black", "white", "checker" }, exportedModes = exported.Select(x => x.ToString()), records, failures };
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));

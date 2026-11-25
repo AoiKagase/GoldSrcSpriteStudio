@@ -1,4 +1,4 @@
-param([string]$RealSpriteDirectory)
+param([string]$RealSpriteDirectory, [string]$PublishRoot = 'artifacts/publish/phase02')
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $repoRoot
@@ -10,8 +10,8 @@ function Invoke-DotNet([string[]]$CommandArguments) {
 Invoke-DotNet -CommandArguments @('restore', '--locked-mode')
 Invoke-DotNet -CommandArguments @('build', '-c', 'Release', '--no-restore')
 Invoke-DotNet -CommandArguments @('test', '-c', 'Release', '--no-build', '--no-restore')
-Invoke-DotNet -CommandArguments @('publish', 'src/SpriteStudio.Desktop', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-o', 'artifacts/publish/desktop')
-Invoke-DotNet -CommandArguments @('publish', 'src/SpriteStudio.Cli', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-o', 'artifacts/publish/cli')
+Invoke-DotNet -CommandArguments @('publish', 'src/SpriteStudio.Desktop', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-o', (Join-Path $PublishRoot 'desktop'))
+Invoke-DotNet -CommandArguments @('publish', 'src/SpriteStudio.Cli', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-o', (Join-Path $PublishRoot 'cli'))
 # Publish must not leave a lock file that normal restore cannot consume.
 Invoke-DotNet -CommandArguments @('restore', '--locked-mode')
 & powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-dependencies.ps1
