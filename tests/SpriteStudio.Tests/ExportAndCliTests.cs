@@ -87,7 +87,7 @@ public sealed class ExportAndCliTests : IDisposable
     [Theory]
     [InlineData()]
     [InlineData("info")]
-    [InlineData("validate", "x.spr")]
+    [InlineData("unknown-command", "x.spr")]
     [InlineData("info", "x.spr", "--unknown")]
     [InlineData("export", "x.spr", "--frame", "-1", "--output", "x.png")]
     [InlineData("export", "x.spr", "--frame", "2147483648", "--output", "x.png")]

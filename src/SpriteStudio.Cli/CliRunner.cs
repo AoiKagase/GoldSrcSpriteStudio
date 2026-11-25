@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using SpriteStudio.Application;
 using SpriteStudio.Core;
+using SpriteStudio.Formats;
 using SpriteStudio.Imaging;
 
 namespace SpriteStudio.Cli;
@@ -11,6 +12,7 @@ public static class CliRunner
     private const string Help = """
         SpriteStudio — GoldSrc SPR v2 viewer tools
         info INPUT [--json]
+        validate INPUT [--json]
         export INPUT --frame N --output FILE [--overwrite]
         export INPUT --all --output-dir DIR [--overwrite]
           [--mode raw|composite] [--background #RRGGBB|black|white|checker]
@@ -22,6 +24,8 @@ public static class CliRunner
     {
         try
         {
+            if (args.Length > 0 && args[0] == "validate")
+                return await ValidateAsync(args, output, error, cancellationToken);
             if (args.Length == 1 && args[0] is "--help" or "-h") { await output.WriteLineAsync(Help); return 0; }
             if (args.Length < 2 || args[0] is not ("info" or "export")) throw new UsageException("Specify info/export and an input file.");
             var info = args[0] == "info";
@@ -96,6 +100,56 @@ public static class CliRunner
         catch (OperationCanceledException) { await error.WriteLineAsync("Cancelled."); return 1; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         { await error.WriteLineAsync(ex.Message); return 1; }
+    }
+
+    private static async Task<int> ValidateAsync(string[] args, TextWriter output, TextWriter error, CancellationToken cancellationToken)
+    {
+        if (args.Length is < 2 or > 3 || string.IsNullOrWhiteSpace(args[1]) ||
+            args[1].StartsWith("--", StringComparison.Ordinal) || (args.Length == 3 && args[2] != "--json"))
+            throw new UsageException("Use validate INPUT [--json].");
+        try
+        {
+            var sprite = await new SpriteService().OpenAsync(args[1], cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            var document = sprite.Document;
+            SprEncoder.Validate(document);
+            cancellationToken.ThrowIfCancellationRequested();
+            var frames = document.Flatten();
+            var groupCount = document.FrameEntries.Count(entry => entry is FrameGroup);
+            var totalPixels = frames.Sum(frame => (long)frame.Frame.Width * frame.Frame.Height);
+            if (args.Length == 3)
+            {
+                var result = new
+                {
+                    structuralValid = true,
+                    version = document.Version,
+                    entryCount = document.FrameEntries.Length,
+                    frameCount = frames.Length,
+                    groupCount,
+                    paletteCount = document.Palette.Length,
+                    totalPixels,
+                    warnings = Array.Empty<string>()
+                };
+                cancellationToken.ThrowIfCancellationRequested();
+                await output.WriteLineAsync(JsonSerializer.Serialize(result));
+            }
+            else
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await output.WriteLineAsync(FormattableString.Invariant($"Structurally valid SPR v{document.Version}. Entries: {document.FrameEntries.Length}; frames: {frames.Length}; groups: {groupCount}; palette: {document.Palette.Length}; pixels: {totalPixels}."));
+            }
+            return 0;
+        }
+        catch (SpriteFormatException ex)
+        {
+            await error.WriteLineAsync(ex.Message);
+            return 1;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            await error.WriteLineAsync("Unable to read input sprite.");
+            return 1;
+        }
     }
 
     private static Dictionary<string, string?> ParseOptions(string[] args, bool info)
