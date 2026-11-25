@@ -1,7 +1,7 @@
 # アーキテクチャ
 
 ## 技術
-.NET 10 LTS / C# 14、Avalonia 12系 Fluent Theme、CommunityToolkit.Mvvm、SkiaSharp、System.Text.Json、System.CommandLine、xUnit。ログは当初Microsoft.Extensions.Logging等の軽量構成を優先し、必要ならSerilog。NuGet安定版の互換性とライセンスを確認してから採用する。画像入出力はSkiaSharpで実現できる範囲を先に検証し、不足形式だけ別codecを採用する。
+.NET 10 LTS / C# 14、Avalonia 12系 Fluent Theme、CommunityToolkit.Mvvm、SkiaSharp、System.Text.Json、xUnit。Phase 0・1の固定版・採用根拠はADR0002を参照。最小CLIは独自の厳密parserとし、System.CommandLineは導入しない。診断はGUIのコピー可能な詳細表示とCLIのstderr。画像入出力はSkiaSharpで実現できる範囲を先に検証し、不足形式だけ別codecを採用する。
 
 ## 構成
 ```

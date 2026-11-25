@@ -1,0 +1,72 @@
+# 実装状況（2026-11-25）
+
+## 到達点
+Phase 0・1の実装とローカル受入検証を完了。Phase 2以降は未着手。
+開始時は設計資料のみでGitなし。元資料を初期commit `fb8ce84`に保存し、`implementation/phase01`で実装した。
+対象はCODEX_START.mdとdocs/01〜08。六つの製品project、二つのtest project、実ファイル用の非配布検証ハーネスを用意した。構成・起動方法はREADME。
+
+| 機能 | 実装・確認 |
+|---|---|
+| F01–F02 | SPR v2のopen/dialog/D&D/起動引数、entry/group一覧、ヘッダー・原点・寸法・時刻・パレット表示。実ファイル解析とheadless操作成功。ネイティブdialogの手動操作は未確認。 |
+| F03–F04 | 単調時計、可変間隔、前後・loop・倍率・single FPS、cursor zoom・pan・fit・原点・最近傍/滑らか。ja/enと3テーマ。 |
+| F05 | Normal/Additive/Index Alpha/Alpha TestのCPU参照描画。合成データの独立期待値で検証。 |
+| F06 | 単一/全フレームPNG、原色/背景合成、既存PNGの明示的置換、link/junctionを含む原本保護、失敗時一時ファイルcleanup。 |
+| F07 | info/export、JSON stdout・診断stderr、終了コード0/1/2、引数・既存出力・source hash検証。 |
+
+## 実行コマンドと最終結果
+
+次の手順を**修正後のソースで通して実行**した（exit 0）。途中でNU1004を再現し、共通RuntimeIdentifiersを修正した後の結果。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RealSpriteDirectory D:/SteamCMD/cstrike_rehlds/cstrike/sprites
+```
+
+| ゲート | 結果 |
+|---|---|
+| restore --locked-mode / Release build | 成功。全8project、警告0・エラー0。 |
+| Release test | **61成功 / 0失敗 / 0skip**。Core/Formats/Imaging/Application/CLI=55、Avalonia headless GUI=6。 |
+| win-x64 self-contained publish | GUI/CLIとも成功。さらにpublish後の通常locked restoreも成功。 |
+| 依存方向・脆弱性 | 六層の方向とCore/FormatsのBCL限定を確認。`dotnet list package --vulnerable --include-transitive`で全8project該当なし。 |
+| CLI・実ファイル・GUI起動 | CLI実プロセス13回、20PNG出力。実SPR223/223。発行CLIのinfo/export成功。GUI非表示起動・応答・原本hash不変を確認。 |
+
+複数group混在とPNG中間alphaの追加検証後、scripts/dotnet.ps1 test --no-restore -c Releaseも全61件成功。製品コードは発行後に変更していない。
+
+発行物: `artifacts/publish/desktop/SpriteStudio.Desktop.exe`、`artifacts/publish/cli/SpriteStudio.Cli.exe`。
+発行CLIはDOTNET_ROOTを存在しない場所へ向けた状態でも起動・PNG出力できた。ただしクリーンOSの検証ではない。
+GUIの実機起動は`smoke-desktop.ps1`で非表示プロセスとして実施。input idle/Responding=true。非表示windowはProcess.MainWindowHandleに出ないため、確認用の自プロセスのみ停止した。**ネイティブwindowの通常終了確認とは区別**する。開く・frame選択・再生・zoom・言語/テーマ・エラー復帰・終了/キャンセルの操作確認はheadlessで実施。
+
+## 実機素材の検証
+
+入力: ユーザー指定 `D:\SteamCMD\cstrike_rehlds\cstrike\sprites`。再帰走査し、reparse directoryを追跡しない。素材のリポジトリ収録なし。
+
+| 対象 | 結果 |
+|---|---|
+| SPR / flat frame | **223ファイル / 931フレーム**。全件デコード成功、失敗0。 |
+| 描画モード | Additive 115、Alpha Test 100、Index Alpha 8。Normalはこのフォルダーにない。 |
+| group | 0件。group構造・累積時刻・複数entryは合成fixtureで検証。 |
+| 描画・PNG・原本 | 全931frameをraw/黒/白/checkerでCPU描画。各モードの代表PNG出力。全223原本のSHA-256が前後一致。 |
+| 性能 | 合成256×256×32のCLI infoはprocess startup込み**480.94 ms**。Windows 11 build26300 x64、SDK10.0.404/runtime10.0.15。単発ローカル測定であり全環境保証ではない。 |
+
+再現用: `scripts/RealSprites`。レポートは`artifacts/real-sprite-smoke/report.json`、`artifacts/cli-smoke-results.json`、`artifacts/published-cli-smoke-results.json`、`artifacts/desktop-smoke-results.json`。
+合成GUIの確認画像は`artifacts/gui-smoke-ja-dark.png`。これらと検証PNGはGit除外。
+
+## 設計判断・レビュー対応
+
+根拠と判断はADR0001（形式・描画・安全上限）、0002（SDK・依存・MTP・RID）、0003（原本保護・非同期確定）に記録。
+新規実装はinlineで行い、最後に独立reviewerが全差分を確認。修正を必要とする指摘は再現テストのRED→GREENで処理した。
+
+| 指摘・原因 | 修正と証拠 |
+|---|---|
+| 別名pathから同一SPRへの置換 | 親junction/leaf linkを解決し、既存出力のPNG signatureも検査。DirectoryAliasCannotBypassSourceOverwriteProtection等が成功。 |
+| 初回描画キャンセルの部分公開 | 文書+画像を一括確定。CancelDuringInitialRenderKeepsDocumentUnpublished成功。 |
+| 遅い描画のキャンセル飢餓・原点混在 | 実行中1件+最新1件に集約し、画像/Frame/背景を同時公開。SlowRenderFinishesAndPublishesMatchingFrameBeforeLatestRequest成功。 |
+| ダイアログ中の再生フレーム変化 | pauseと対象snapshot。ExportSelectionPausesAndKeepsFrameChosenBeforeDialog成功。 |
+| 巨大group後のsingle選択消失、描画中のAvalonia状態変更 | frame内時刻の時計へ変更、RenderOptions変更をRender外へ移動。巨大時刻テストとGUI compositor cleanupが成功。 |
+
+## 未検証・既知の制限と次Phase
+
+1. 商用GoldSrc画面とのpixel比較、gamma/entity renderamt/rendercolor、ソフトウェア/OpenGL差、ST_RAND位相、3D方向の再現は未検証。実素材の読み取り成功を描画完全一致とは主張しない。
+2. Windows実機のdialog/D&D/中ドラッグ等の手動操作、100–200% DPI、クリーンOS、Linux/macOSの手動起動は未検証。3 OSのCI定義は追加したがリモート実行は未実施。
+3. 低優先度の保留: 非seekable入力の上限超過診断位置は読み取りchunkの開始を示す。入力の過大確保・処理継続は防止しているが、最初の超過1byteの位置とは限らない。
+4. 全PNG出力は衝突を事前検査するが、途中のストレージ障害やキャンセル時に既に成功したPNGは残る。未完のPNGは残さず、原本を変更しない。Additiveのraw PNGは加算そのものを表現できない。
+5. 正式release・署名・installer・アプリのlicenseは未決定。Phase 2開始はユーザー判断。次PhaseではSPR writer/round-trip/保存失敗/Undoと、実ゲームでのモード・group互換性検証が必要。

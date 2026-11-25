@@ -1,6 +1,6 @@
 # SPR仕様・検証指針
 
-以下はGoldSrc SPR v2の実装開始用の構造案。一次資料・既存ファイルで検証して確定する。特にグループintervalと描画式はエンジン実装に基づくこと。
+Phase 1の採用仕様は[ADR 0001](decisions/0001-spr-v2.md)に記録した。ヘッダー・group構造はValve SDKの生成処理で確認済み。商用エンジンの画面との描画比較は未実施であり、派生エンジンの処理と同一視しない。実装・検証結果は[IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)。
 
 ## バイナリ構造（little-endian）
 | offset | 型 | フィールド |
@@ -19,7 +19,7 @@
 | 42 | RGB triplets | palette (count×3 bytes) |
 | variable | frame entries | count件 |
 
-各entryはint32のtype（single=0/group=1）。singleはint32×4（origin X, origin Y, width, height）とwidth×heightバイトのインデックス。groupはint32の子フレーム数、float32×子フレーム数のinterval、各子のsingle payload（typeタグなし）を持つ想定。intervalが累積境界か個別時間かを一次資料で確定する。未知typeは明示的に未対応とする。
+各entryはint32のtype（single=0/group=1）。singleはint32×4（origin X, origin Y, width, height）とwidth×heightバイトのインデックス。groupはint32の子フレーム数、float32×子フレーム数のinterval、各子のsingle payload（typeタグなし）を持つ。intervalは**累積終了時刻**であり、隣接差が各子の表示秒数。有限・正・厳密単調増加を検証する。未知typeは明示的に未対応とする。
 
 orientation候補：0 VP_PARALLEL_UPRIGHT、1 FACING_UPRIGHT、2 VP_PARALLEL、3 ORIENTED、4 VP_PARALLEL_ORIENTED。sync type 0/1の意味と適用範囲も検証。
 

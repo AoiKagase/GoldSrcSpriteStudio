@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SpriteStudio.Application/SpriteStudio.Application.csproj" />
+    <Project Path="src/SpriteStudio.Cli/SpriteStudio.Cli.csproj" />
+    <Project Path="src/SpriteStudio.Core/SpriteStudio.Core.csproj" />
+    <Project Path="src/SpriteStudio.Desktop/SpriteStudio.Desktop.csproj" />
+    <Project Path="src/SpriteStudio.Formats/SpriteStudio.Formats.csproj" />
+    <Project Path="src/SpriteStudio.Imaging/SpriteStudio.Imaging.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SpriteStudio.Desktop.Tests/SpriteStudio.Desktop.Tests.csproj" />
+    <Project Path="tests/SpriteStudio.Tests/SpriteStudio.Tests.csproj" />
+  </Folder>
+</Solution>

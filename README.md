@@ -1,24 +1,75 @@
-# GoldSrc Sprite Studio — Codex実装計画
+# GoldSrc Sprite Studio
 
-Sprite Explorerの代替となるSPRビューアー・エディターを新規開発するための資料。仮称は GoldSrc Sprite Studio。Windows 11を主対象とし、コアとGUIはLinux/macOSへの展開を妨げない設計とする。
+GoldSrc SPR v2の閲覧・再生・PNG出力ツール。Phase 0・1を対象とするWindows 11向け検証版です。SPRの編集・保存はありません。原本のパレット・インデックス・グループ時刻を保持し、既存ファイルを暗黙に変更しません。
 
-## 開始方法
-1. ZIPを展開し、新規Gitリポジトリのルートに配置する。
-2. Codexでそのディレクトリを開く。
-3. `CODEX_START.md` の内容を指示として渡す。
-4. Phase 1の完了後、テスト結果と未解決事項を確認して次のPhaseへ進む。
+## 起動
 
-| 資料 | 内容 |
+この作業環境の発行済みGUI:
+
+```powershell
+.\artifacts\publish\desktop\SpriteStudio.Desktop.exe "D:\SteamCMD\cstrike_rehlds\cstrike\sprites\black_smoke1.spr"
+```
+
+GUIではCtrl+O、ドラッグ＆ドロップ、起動引数から1ファイルを開けます。左でフレーム選択、中央でホイール拡縮・中ドラッグ移動・Fで全体表示、Spaceで再生／停止。右で保存値・パレット・PNG出力モードを確認できます。言語とテーマは右上、再生倍率とsingle用FPSは下部です。groupはファイルの累積時刻の差分を使います。
+
+## ビルドとテスト
+
+.NET SDK **10.0.404**が必要です。`global.json`で固定します。今回の環境では`.tools/dotnet`へSDKを限定導入済みです。以下のwrapperはローカルSDKを優先し、CLI設定も作業ディレクトリへ隔離します。通常のSDK導入環境では同じ引数を`dotnet`へ渡せます。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dotnet.ps1 restore --locked-mode
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dotnet.ps1 build -c Release --no-restore
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dotnet.ps1 test -c Release --no-build --no-restore
+```
+
+NuGet直接依存は`Directory.Packages.props`、推移依存は各`packages.lock.json`で固定。Avalonia 12.2.0、CommunityToolkit.Mvvm 8.4.2、SkiaSharp 3.119.4を使用します。CLIは厳密な小規模parser、テストはxUnit v3とMicrosoft Testing Platformです。選定根拠は[ADR 0002](docs/decisions/0002-toolchain.md)。
+
+## CLI
+
+```powershell
+.\artifacts\publish\cli\SpriteStudio.Cli.exe info input.spr --json
+.\artifacts\publish\cli\SpriteStudio.Cli.exe export input.spr --frame 0 --output frame.png
+.\artifacts\publish\cli\SpriteStudio.Cli.exe export input.spr --all --output-dir out
+.\artifacts\publish\cli\SpriteStudio.Cli.exe export input.spr --frame 0 --output composite.png --mode composite --background "#202020"
+```
+
+フレームは0始まりで、entry順・group子順に並びます。終了コードは0=成功、1=I/O・形式エラー・キャンセル、2=引数不正。JSONはstdout、診断はstderrです。
+
+PNGは既定で原色RGBA。Additiveの原色PNGは加算ブレンドを保持できません。`--mode composite`で背景（black/white/checker/#RRGGBB）を焼き込みます。GUIは右のPNG出力モードで選択します。既存PNGの置換はCLIの`--overwrite`またはGUIの専用チェックが必要です。SPR原本・リンク経由の同一ファイル・PNG以外の既存データは、置換許可があっても拒否します。
+
+## 構成
+
+| 場所 | 責務 |
 |---|---|
-| AGENTS.md | 継続的な開発規約 |
-| CODEX_START.md | 初回指示 |
-| docs/01-requirements.md | 機能・非機能要件 |
-| docs/02-architecture.md | 技術・構造・依存関係 |
-| docs/03-spr-format.md | SPR形式・互換性 |
-| docs/04-ui.md | GUI仕様 |
-| docs/05-roadmap.md | フェーズ別実装タスク |
-| docs/06-testing.md | テスト・受入基準 |
-| docs/07-release.md | 配布・CI・ライセンス |
-| docs/08-references.md | 一次資料・調査事項 |
+| `src/SpriteStudio.Core`, `src/SpriteStudio.Formats` | BCLのみの不変モデル、再生時計、厳密なlittle-endianデコード |
+| `src/SpriteStudio.Imaging` | UI非依存CPU描画、Skia PNGエンコード |
+| `src/SpriteStudio.Application` | 非同期読み取り、原本保護、一時ファイル経由のPNG出力 |
+| `src/SpriteStudio.Desktop`, `src/SpriteStudio.Cli` | Avalonia MVVM GUI、独立CLI |
+| `tests`, `scripts`, `docs` | 合成fixture・headless・統合検証、設計・実装状況 |
 
-本資料は実装前の設計案であり、実装済みコードは含まない。依存パッケージの具体的なバージョン、GoldSrcのエンジン差異、配布対象は実装開始時に確認する。仕様の不確かな箇所は推測で確定しない。
+## 再検証
+
+Windowsでbuild・test・両publish・発行後locked restore・CLI・実素材検証を通して行う場合:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RealSpriteDirectory "D:\SteamCMD\cstrike_rehlds\cstrike\sprites"
+```
+
+```powershell
+python scripts/make-fixtures.py
+python scripts/smoke-cli.py
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-dependencies.ps1
+```
+
+実機素材は収録しません。ユーザー所有フォルダーの検証は次のハーネスで再現できます。入力は読み取り専用、レポートと代表PNGはGit除外の`artifacts`へ出力します。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dotnet.ps1 build scripts/RealSprites -c Release
+.\.tools\dotnet\dotnet.exe scripts/RealSprites/bin/Release/net10.0/RealSprites.dll "D:\SteamCMD\cstrike_rehlds\cstrike\sprites" artifacts/real-sprite-smoke
+```
+
+## 状況と制限
+
+[実装・検証結果](docs/IMPLEMENTATION_STATUS.md)、[ロードマップ](docs/05-roadmap.md)、[SPRの採用仕様](docs/decisions/0001-spr-v2.md)を参照してください。商用GoldSrcの実描画との比較、実機の100–200% DPI、クリーン環境、Linux/macOSの手動操作は別途必要です。実ファイルを解析できたことを、エンジン画面との完全一致とは扱いません。
+
+Phase 2以降は未着手です。アプリ自体のライセンスは未決定で、正式リリースは行っていません。[第三者依存一覧](docs/THIRD_PARTY_NOTICES.md)とパッケージ由来のnoticeを検証用配布フォルダーに保持します。

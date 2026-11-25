@@ -3,18 +3,18 @@
 各Phaseは独立したコミット群と受入ゲートを持つ。作業順は推奨であり期間見積もりではない。
 
 ## Phase 0：基盤
-- [ ] SDK・NuGet・対応OS確認、依存バージョン固定（Directory.Packages.props、global.json、lock file方針）。
-- [ ] 一次資料調査、仕様とライセンスのADR。
-- [ ] solution、層別project、xUnit、CI、.editorconfig、.gitignore。
-- [ ] 合成fixture generator。最小のv2 single/groupデータ。
+- [x] SDK・NuGet・対応OS確認、依存バージョン固定（Directory.Packages.props、global.json、lock file方針）。
+- [x] 一次資料調査、仕様とライセンスのADR。
+- [x] solution、層別project、xUnit、CI、.editorconfig、.gitignore。
+- [x] 合成fixture generator。最小のv2 single/groupデータ。
 ゲート：restore/build/test成功、依存方向検証、仕様不明点を記録。
 
 ## Phase 1：ビューアー
-- [ ] Core model、bounds validation、Formats reader、診断。
-- [ ] 4描画モード、CPU参照描画、Skia表示・PNG出力。
-- [ ] 再生clock、group timing、origin、ズーム・パン。
-- [ ] Avalonia MVVM、ローカライズ、テーマ、ファイル選択/D&D/起動引数。
-- [ ] CLI info/export、単体・結合テスト、GUI smoke test。
+- [x] Core model、bounds validation、Formats reader、診断。
+- [x] 4描画モード、CPU参照描画、Skia表示・PNG出力。
+- [x] 再生clock、group timing、origin、ズーム・パン。
+- [x] Avalonia MVVM、ローカライズ、テーマ、ファイル選択/D&D/起動引数。
+- [x] CLI info/export、単体・結合テスト、GUI smoke test。
 ゲート：F01–F07を満たし、破損入力でクラッシュしない。既存ファイルを書き換えない。
 
 ## Phase 2：エディター
@@ -36,3 +36,8 @@
 ゲート：OS固有依存が共通層に混入しない。シェル拡張を導入しなくてもGUI動作。
 
 進捗管理：各タスクに実装コミット、テスト、制限を記録。未完了をチェック済みにしない。次Phaseの開始はユーザー判断。
+
+## 2026-11-25 検証記録
+Phase 0・1はローカル受入を完了。Release build警告0、61test成功、GUI/CLIのwin-x64 self-contained publishと発行後locked restore成功。
+ユーザー所有SPRは223/223、931frameを読み取り・描画し、全入力SHA-256不変。Normalとgroupは合成fixtureによる検証。
+実装・検証内容、実機GUI手動操作や商用エンジン描画の未確認事項は`IMPLEMENTATION_STATUS.md`とADR0001〜0003へ記録。Phase 2以降は未着手。

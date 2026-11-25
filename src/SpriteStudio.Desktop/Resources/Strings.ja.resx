@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>GoldSrc Sprite Studio</value></data>
+  <data name="Open" xml:space="preserve"><value>SPRを開く…</value></data>
+  <data name="ExportFrame" xml:space="preserve"><value>フレームをPNG出力…</value></data>
+  <data name="ExportAll" xml:space="preserve"><value>全フレームをPNG出力…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Frames" xml:space="preserve"><value>フレーム</value></data>
+  <data name="Properties" xml:space="preserve"><value>プロパティ</value></data>
+  <data name="Palette" xml:space="preserve"><value>パレット · 元のRGB</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>GoldSrcスプライトを開く</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>SPRファイルをドロップ、またはCtrl+Oで開きます。</value></data>
+  <data name="PhaseHint" xml:space="preserve"><value>SPR v2 · 閲覧専用</value></data>
+  <data name="Previous" xml:space="preserve"><value>前へ</value></data>
+  <data name="Next" xml:space="preserve"><value>次へ</value></data>
+  <data name="Play" xml:space="preserve"><value>再生</value></data>
+  <data name="Pause" xml:space="preserve"><value>停止</value></data>
+  <data name="Loop" xml:space="preserve"><value>ループ</value></data>
+  <data name="Speed" xml:space="preserve"><value>再生倍率</value></data>
+  <data name="SingleFps" xml:space="preserve"><value>SingleのFPS</value></data>
+  <data name="Fit" xml:space="preserve"><value>全体表示</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>拡大</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>縮小</value></data>
+  <data name="Background" xml:space="preserve"><value>背景</value></data>
+  <data name="Black" xml:space="preserve"><value>黒</value></data>
+  <data name="White" xml:space="preserve"><value>白</value></data>
+  <data name="Checker" xml:space="preserve"><value>チェッカー</value></data>
+  <data name="Custom" xml:space="preserve"><value>任意色</value></data>
+  <data name="Origin" xml:space="preserve"><value>原点</value></data>
+  <data name="Nearest" xml:space="preserve"><value>最近傍</value></data>
+  <data name="Language" xml:space="preserve"><value>言語</value></data>
+  <data name="Theme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="System" xml:space="preserve"><value>システム</value></data>
+  <data name="Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="Dark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="ExportMode" xml:space="preserve"><value>PNG出力モード</value></data>
+  <data name="Raw" xml:space="preserve"><value>原色RGBA</value></data>
+  <data name="Composite" xml:space="preserve"><value>背景を合成</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>既存PNGの置換を許可</value></data>
+  <data name="RawHint" xml:space="preserve"><value>加算の原色RGBを保持します。PNGのalphaは加算合成を表現しません。</value></data>
+  <data name="CompositeHint" xml:space="preserve"><value>プレビューの背景を不透明PNGに焼き込みます。</value></data>
+  <data name="Ready" xml:space="preserve"><value>準備完了</value></data>
+  <data name="Loading" xml:space="preserve"><value>スプライトを読み込み中…</value></data>
+  <data name="Exporting" xml:space="preserve"><value>PNGを書き出し中…</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>キャンセルしました</value></data>
+  <data name="Exported" xml:space="preserve"><value>PNGを出力しました。</value></data>
+  <data name="Error" xml:space="preserve"><value>処理に失敗しました。パスやファイルを確認して再試行してください。</value></data>
+  <data name="InvalidColor" xml:space="preserve"><value>色は#RRGGBB形式で入力してください。</value></data>
+  <data name="SpriteFiles" xml:space="preserve"><value>GoldSrc SPRファイル</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>PNG画像</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>PNGの出力先フォルダーを選択</value></data>
+  <data name="FrameLabel" xml:space="preserve"><value>フレーム {0} · entry {1}</value></data>
+  <data name="GroupFrameLabel" xml:space="preserve"><value>フレーム {0} · group {1} / 子 {2}</value></data>
+  <data name="StatusFrame" xml:space="preserve"><value>{0} / {1} · {2} × {3} px</value></data>
+  <data name="Version" xml:space="preserve"><value>バージョン</value></data>
+  <data name="Orientation" xml:space="preserve"><value>方向</value></data>
+  <data name="TextureFormat" xml:space="preserve"><value>描画モード</value></data>
+  <data name="Bounds" xml:space="preserve"><value>ヘッダー最大寸法</value></data>
+  <data name="Radius" xml:space="preserve"><value>境界半径</value></data>
+  <data name="Beam" xml:space="preserve"><value>ビーム長</value></data>
+  <data name="Sync" xml:space="preserve"><value>同期方式</value></data>
+  <data name="EntryCount" xml:space="preserve"><value>entry数 / 全フレーム数</value></data>
+  <data name="PaletteCount" xml:space="preserve"><value>パレット色数</value></data>
+  <data name="FrameSize" xml:space="preserve"><value>フレーム寸法</value></data>
+  <data name="FrameOrigin" xml:space="preserve"><value>保存原点 (X, Y)</value></data>
+  <data name="Duration" xml:space="preserve"><value>閲覧用の表示秒数</value></data>
+  <data name="Intervals" xml:space="preserve"><value>保存された累積時刻 (秒)</value></data>
+  <data name="TimingHint" xml:space="preserve"><value>Singleは閲覧用FPS、groupはファイル内の時刻を使います。</value></data>
+  <data name="ShortcutHint" xml:space="preserve"><value>ホイール: 拡縮 · 中ドラッグ: 移動 · F: 全体 · Space: 再生</value></data>
+  <data name="MultipleFiles" xml:space="preserve"><value>ドロップした先頭の1ファイルを開きます。</value></data>
+</root>

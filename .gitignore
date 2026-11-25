@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.tools/
+.packages/
+.superpowers/
+artifacts/
+TestResults/
+.vs/
+.idea/
+*.user

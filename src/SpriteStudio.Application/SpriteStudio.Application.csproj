@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SpriteStudio.Core/SpriteStudio.Core.csproj" />
+    <ProjectReference Include="../SpriteStudio.Formats/SpriteStudio.Formats.csproj" />
+    <ProjectReference Include="../SpriteStudio.Imaging/SpriteStudio.Imaging.csproj" />
+  </ItemGroup>
+</Project>
