@@ -14,4 +14,4 @@
 ## 検証
 1240×820、960×640のダークと、英語ライトを合成SPRで撮影。リサイズ後の切り取りを避け、compactは指定サイズで新規windowを生成する。
 公式headless APIで描画を進めてから撮影し、画像中央に実際のspriteがあることも検証。シーク・出力設定・言語/テーマの操作をテストする。
-画像は`artifacts/ui-refinement/`。ゲーム素材をリポジトリへ追加しない。設計tokenはDESIGN.md参照。
+画像は`artifacts/ui-refinement/`。ゲーム素材をリポジトリへ追加しない。設計tokenは`src/SpriteStudio.Desktop/Themes/StudioPalette.axaml`と`StudioControls.axaml`参照。

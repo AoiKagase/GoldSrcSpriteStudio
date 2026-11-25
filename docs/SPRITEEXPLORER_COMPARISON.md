@@ -27,7 +27,7 @@ EXE内のAbout captionはVersion 2.12 (build 04/07/2003)。これはバイナリ
 | SE-R1 | REA `inspect_pe_resources`成功。Evidence `ev_0b755890ced49804c7bacb41f8fde982f396e2abcff5bdbfef2fdec0280894d6`。174 directory entriesを検査し82 resources、coverage complete。TCOMPILEFORM/TPALETTEFORM/TSPRITEEXPLORERのRT_RCDATA名・範囲・hashを取得。payloadの内容解釈や実行成功は証明しない。 |
 | SS-S1 | `src/SpriteStudio.Formats/SprDecoder.cs`: readerのみ。writerは存在しない。 |
 | SS-S2 | `src/SpriteStudio.Desktop/DesktopViewModel.cs`、`MainWindow.axaml`、`src/SpriteStudio.Application`: open、frame選択、再生、描画、PNG export。編集文書・履歴・SPR保存のUI/処理はない。 |
-| SS-P1 | `CODEX_START.md`はPhase 0・1のみを指定。`docs/05-roadmap.md`のPhase 2にwriter/import/編集/履歴を記載し未着手。 |
+| SS-P1 | 調査時の対象はPhase 0・1。`docs/05-roadmap.md`のPhase 2にwriter/import/編集/履歴を記載し未着手。 |
 
 同梱HTMLとEXEは読み取りのみ。外部実装のコード、EXE、ゲーム素材はリポジトリへ収録しない。抽出観測はGit除外の`artifacts/spriteexplorer-comparison/`に保存する。
 
