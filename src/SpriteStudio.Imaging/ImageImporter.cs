@@ -9,7 +9,7 @@ public static class ImageImporter
     private const int MaxSourceBytes = 256 * 1024 * 1024;
     private static readonly uint[] CrcTable = CreateCrcTable();
 
-    /// <summary>Reads a static PNG or BMP as straight RGBA without closing the caller's stream.</summary>
+    /// <summary>Reads a static PNG, BMP, GIF, or WebP as straight RGBA without closing the caller's stream.</summary>
     public static RgbaImage Read(Stream source, CancellationToken cancellationToken = default, long maxPixels = 64L * 1024 * 1024)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -32,10 +32,12 @@ public static class ImageImporter
         ValidateContainer(bytes, cancellationToken, maxPixels);
         using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data) ?? throw new InvalidDataException("Invalid image data.");
-        if (codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Bmp) || codec.FrameCount > 1)
-            throw new InvalidDataException("Only static PNG and BMP images are supported.");
+        if (codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Bmp or
+            SKEncodedImageFormat.Gif or SKEncodedImageFormat.Webp))
+            throw new InvalidDataException("Only static PNG, BMP, GIF, and WebP images are supported.");
         var info = codec.Info;
         ValidateDimensions(info.Width, info.Height, maxPixels);
+        if (codec.FrameCount > 1) throw new InvalidDataException("Animated images are not supported.");
         cancellationToken.ThrowIfCancellationRequested();
         var outputInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(outputInfo);
@@ -68,8 +70,18 @@ public static class ImageImporter
             ValidateDimensions(width, Math.Abs(height), maxPixels);
             return;
         }
+        if (bytes.StartsWith("GIF87a"u8) || bytes.StartsWith("GIF89a"u8))
+        {
+            ValidateGif(bytes, cancellationToken, maxPixels);
+            return;
+        }
+        if (bytes.Length >= 12 && bytes.StartsWith("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8))
+        {
+            ValidateWebp(bytes, cancellationToken);
+            return;
+        }
         ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
-        if (!bytes.StartsWith(signature)) throw new InvalidDataException("Only PNG and BMP sources are supported.");
+        if (!bytes.StartsWith(signature)) throw new InvalidDataException("Only PNG, BMP, GIF, and WebP sources are supported.");
         var offset = 8;
         var first = true;
         while (offset <= bytes.Length - 12)
@@ -103,6 +115,85 @@ public static class ImageImporter
             }
         }
         throw new InvalidDataException("Missing PNG end marker.");
+    }
+
+    private static void ValidateGif(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken, long maxPixels)
+    {
+        if (bytes.Length < 13) throw new InvalidDataException("Truncated GIF header.");
+        var width = BinaryPrimitives.ReadUInt16LittleEndian(bytes[6..]);
+        var height = BinaryPrimitives.ReadUInt16LittleEndian(bytes[8..]);
+        ValidateDimensions(width, height, maxPixels);
+        var offset = 13 + GifColorTableBytes(bytes[10]);
+        var hasFrame = false;
+        while (offset < bytes.Length)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            switch (bytes[offset++])
+            {
+                case 0x3b: // Trailer
+                    if (!hasFrame || offset != bytes.Length) throw new InvalidDataException("Invalid GIF trailer.");
+                    return;
+                case 0x21: // Extension label followed by data sub-blocks
+                    if (offset >= bytes.Length) throw new InvalidDataException("Truncated GIF extension.");
+                    offset++;
+                    break;
+                case 0x2c: // Image descriptor and LZW data
+                    if (hasFrame) throw new InvalidDataException("Animated GIF is not supported.");
+                    if (bytes.Length - offset < 9) throw new InvalidDataException("Truncated GIF image descriptor.");
+                    var left = BinaryPrimitives.ReadUInt16LittleEndian(bytes[offset..]);
+                    var top = BinaryPrimitives.ReadUInt16LittleEndian(bytes[(offset + 2)..]);
+                    var frameWidth = BinaryPrimitives.ReadUInt16LittleEndian(bytes[(offset + 4)..]);
+                    var frameHeight = BinaryPrimitives.ReadUInt16LittleEndian(bytes[(offset + 6)..]);
+                    if (frameWidth == 0 || frameHeight == 0 || left + frameWidth > width || top + frameHeight > height)
+                        throw new InvalidDataException("GIF image rectangle exceeds canvas bounds.");
+                    offset += 9 + GifColorTableBytes(bytes[offset + 8]);
+                    if (offset >= bytes.Length) throw new InvalidDataException("Truncated GIF image data.");
+                    offset++; // LZW minimum code size
+                    hasFrame = true;
+                    break;
+                default:
+                    throw new InvalidDataException("Invalid GIF block marker.");
+            }
+
+            offset = SkipGifSubBlocks(bytes, offset, cancellationToken);
+        }
+        throw new InvalidDataException("Missing GIF trailer.");
+    }
+
+    private static int GifColorTableBytes(byte flags) => (flags & 0x80) == 0 ? 0 : 3 * (2 << (flags & 7));
+
+    private static int SkipGifSubBlocks(ReadOnlySpan<byte> bytes, int offset, CancellationToken cancellationToken)
+    {
+        while (offset < bytes.Length)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var length = bytes[offset++];
+            if (length == 0) return offset;
+            if (length > bytes.Length - offset) break;
+            offset += length;
+        }
+        throw new InvalidDataException("Truncated GIF data sub-block.");
+    }
+
+    private static void ValidateWebp(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken)
+    {
+        if (BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..]) != bytes.Length - 8)
+            throw new InvalidDataException("WebP RIFF length does not match the source.");
+        var offset = 12;
+        while (offset <= bytes.Length - 8)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var type = bytes.Slice(offset, 4);
+            var length = BinaryPrimitives.ReadUInt32LittleEndian(bytes[(offset + 4)..]);
+            var paddedLength = (long)length + (length & 1);
+            if (paddedLength > bytes.Length - offset - 8)
+                throw new InvalidDataException("Truncated WebP chunk.");
+            if (type.SequenceEqual("ANIM"u8) || type.SequenceEqual("ANMF"u8) ||
+                (type.SequenceEqual("VP8X"u8) && length > 0 && (bytes[offset + 8] & 2) != 0))
+                throw new InvalidDataException("Animated WebP is not supported.");
+            offset += 8 + (int)paddedLength;
+        }
+        if (offset != bytes.Length) throw new InvalidDataException("Truncated WebP chunk header.");
     }
 
     private static uint[] CreateCrcTable()
