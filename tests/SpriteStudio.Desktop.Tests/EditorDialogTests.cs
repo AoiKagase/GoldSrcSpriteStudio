@@ -16,6 +16,22 @@ namespace SpriteStudio.Desktop.Tests;
 public sealed class EditorDialogTests
 {
     [AvaloniaFact]
+    public async Task CancelingAConfirmationClosesTheDialogAndKeepsTheOwnerOpen()
+    {
+        var owner = new Window(); owner.Show();
+        try
+        {
+            using var cancellation = new CancellationTokenSource();
+            var pending = EditorDialogs.ConfirmAsync(owner, new(), "Synthetic confirmation", cancellation.Token);
+            Assert.Single(owner.OwnedWindows);
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await pending);
+            Assert.Empty(owner.OwnedWindows); Assert.True(owner.IsVisible);
+        }
+        finally { owner.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task ImportPreviewsAutomaticallyAndCoalescesRapidSettingsChanges()
     {
         var owner = new Window(); owner.Show();

@@ -158,11 +158,16 @@ public sealed partial class DesktopViewModel
             return success;
         }
         catch (OperationCanceledException) { if (!disposed) Status = Strings["Cancelled"]; return false; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
         {
             if (!disposed)
             {
-                ErrorMessage = Strings["Error"] + "\n" + Strings[status == "SavingSprite" ? "SaveFailed" : "EditFailed"];
+                var key = status switch
+                {
+                    "SavingSprite" => "SaveFailed", "ExportSheet" => "SheetExportFailed", "ImportSheet" => "SheetImportFailed",
+                    "ImportQuake" => "QuakeImportFailed", "BatchExport" => "BatchFailed", _ => "EditFailed"
+                };
+                ErrorMessage = Strings["Error"] + "\n" + Strings[key];
                 Status = Strings["Ready"];
             }
             return false;

@@ -12,3 +12,6 @@ dotnet publish src/SpriteStudio.Cli -c Release -r win-x64 --self-contained true
 
 ## Phase 2検証版
 Windows x64自己完結版は`artifacts/publish/phase02/desktop`と`cli`へ発行する。旧発行物は保持し、README・docs・第三者通知・相対ファイル名のSHA256SUMSを添付する。Desktopは生成XAMLの作業パス混入を避けるためデバッグ情報を発行しない（ADR0007）。T15の商用エンジン実表示は未確認。
+
+## Phase 3検証版
+発行先は`artifacts/publish/phase03/desktop`と`cli`。Phase 2を保全した別フォルダーとし、docs・第三者通知・SHA256SUMSを添付する。追加のシート/一括/Quakeコマンドは`scripts/smoke-library.py --published`で検証する。正式リリースとは扱わず、エンジン/DPI/クリーンOS未検証を添付資料に明記する。

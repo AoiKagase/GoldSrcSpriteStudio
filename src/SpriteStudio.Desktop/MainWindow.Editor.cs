@@ -86,7 +86,7 @@ public sealed partial class MainWindow
             var files = await StorageProvider.OpenFilePickerAsync(new()
             {
                 Title = ViewModel.Strings[replace ? "ReplaceImage" : "ImportImages"], AllowMultiple = !replace,
-                FileTypeFilter = [new FilePickerFileType(ViewModel.Strings["ImageFiles"]) { Patterns = ["*.png", "*.bmp"] }]
+                FileTypeFilter = [new FilePickerFileType(ViewModel.Strings["ImageFiles"]) { Patterns = ["*.png", "*.bmp", "*.gif", "*.webp"] }]
             });
             var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray();
             if (paths.Length != 0) await ImportFilesAsync(paths, replace);

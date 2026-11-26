@@ -7,7 +7,7 @@ using SpriteStudio.Imaging;
 
 namespace SpriteStudio.Cli;
 
-public static class CliRunner
+public static partial class CliRunner
 {
     private const string Help = """
         SpriteStudio — GoldSrc SPR v2 viewer tools
@@ -16,6 +16,11 @@ public static class CliRunner
         export INPUT --frame N --output FILE [--overwrite]
         export INPUT --all --output-dir DIR [--overwrite]
           [--mode raw|composite] [--background #RRGGBB|black|white|checker]
+        sheet-export INPUT --output-dir NEW_DIR
+        sheet-import DIR --output NEW_SPR
+        batch-export INPUT_DIR --output-dir NEW_DIR [--sheets] [--recursive] [--json]
+        convert-quake INPUT --palette RGB_PALETTE --output NEW_SPR
+        formats
         Frames are zero-based, entries then group children in file order.
         Raw additive PNG preserves RGB, not additive blending. Composite bakes in its background.
         """;
@@ -24,6 +29,8 @@ public static class CliRunner
     {
         try
         {
+            if (args.Length > 0 && args[0] is "sheet-export" or "sheet-import" or "batch-export" or "convert-quake" or "formats")
+                return await RunLibraryAsync(args, output, cancellationToken);
             if (args.Length > 0 && args[0] == "validate")
                 return await ValidateAsync(args, output, error, cancellationToken);
             if (args.Length == 1 && args[0] is "--help" or "-h") { await output.WriteLineAsync(Help); return 0; }
@@ -98,7 +105,7 @@ public static class CliRunner
         }
         catch (UsageException ex) { await error.WriteLineAsync(ex.Message + Environment.NewLine + Help); return 2; }
         catch (OperationCanceledException) { await error.WriteLineAsync("Cancelled."); return 1; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
         { await error.WriteLineAsync(ex.Message); return 1; }
     }
 

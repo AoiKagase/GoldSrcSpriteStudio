@@ -1,4 +1,33 @@
-# 実装状況（2026-11-25）
+# 実装状況（2026-11-26）
+
+
+## 現在の到達点: Phase 3
+
+F11–F13の素材管理を実装。フォルダー走査/検索/仮想化/遅延サムネイルと上限付きLRU、原色RGBAの一括PNG/シート、PNG+JSONシートの入出力、外部paletteを指定するQuake v1→新規GoldSrc v2変換、静止GIF/WebP入力に対応した。低頻度操作はファイルメニュー、一覧は左の素材/フレーム切替。Phase 4は未着手。
+
+| 検証 | Phase 3の結果 |
+|---|---|
+| 走査・GUI | 50,001件の上限テスト、5,000素材の仮想化/通常・最小幅。画像は`artifacts/phase03-ui/`。 |
+| 実素材 | 223件の走査・サムネイル生成に成功、全223原本のSHA-256不変。失敗0・読み取り省略0。走査約33ms、全サムネイル約1.23秒の単発測定。画像や素材名は記録していない。 |
+| データ/CLI | 統合データ/CLI177件成功。シート4モード/group、JSON安全検査、個別/一括PNG一致、既存出力・原本保持、v1 palette、追加codec。 |
+| GUI競合 | 遅い形式判定と文書更新、再帰切替の旧フォルダー復帰、検索の遅い状態更新を回帰テストで修正。独立レビュー後に再確認した。 |
+| 最終ビルド・テスト・発行 | 監査有効のlocked restore、Release build（警告0・エラー0）、全215test（177+38、失敗/skip0）、GUI/CLIのwin-x64自己完結publishと発行後locked restoreが成功。 |
+
+一括は最大4,096件、新規ルートのitem00001等へ項目別に確定する。失敗/キャンセルでも成功済みは残り、相対名と失敗理由を表示する。絶対入力パスを成果物へ記録しない。シートcanvas4096px/辺・manifest1MiB。同色paletteの元index番号はPNG経由で変わり得る。元SPR直接保存の保持契約とは別。
+
+**未対応・未検証:** アニメーションGIF/APNG/WebP、TGA、追加画像形式の書き出し、複数文書タブ、WAD/PAKは未対応。Quake paletteを収録/推測せずv1サムネイルに自動適用しない。Quake fullbright/照明、商用エンジン実画面（T15）、実機DPI/ネイティブdialog手動操作、クリーンOS・他OS手動操作は未検証。フォルダー列挙のI/O/権限例外は残りを省略し件数で知らせる。ファイル更新検知は再表示/再スキャン要求時のサイズ・mtimeで行う。
+
+判断: ADR0008（形式能力）、ADR0009（素材・安全な出力・読込競合）。既存のPhase 2検証と原本223件byte一致の記録は以下に保持する。
+
+## Phase 3発行・最終確認
+
+- 起動: `artifacts/publish/phase03/desktop/SpriteStudio.Desktop.exe`。CLI: `artifacts/publish/phase03/cli/SpriteStudio.Cli.exe`。Phase 2の発行物は保全した。README・設計資料・第三者通知・相対ファイル名のSHA256SUMSを添付する。正式リリース/署名/installer/アプリlicenseの決定は行っていない。
+- 開発版と発行版それぞれで追加CLI29チェック（4モードのsheet metadata往復、一括/個別PNG byte一致、既存出力保護、v1から新規v2変換）成功。従来CLI19チェック/20PNGも成功。合成入力は全件hash不変。発行版はDOTNET_ROOTを存在しない場所にして検証した。クリーンOS検証とは区別する。
+- 発行GUIは合成SPRでinput idle・Responding・原本hash不変を確認。非表示起動なので通常window終了確認とは区別し、確認用の自プロセスだけを停止した。GUI操作はheadless38件で検証。通常/最小幅の画像を`artifacts/phase03-ui/`に保存した。
+- 六層の依存方向とCore/FormatsのBCL限定を確認。全8projectの推移依存を含む脆弱性照合で、既知の脆弱パッケージ該当なし。固定依存に追加はない。
+- 発行GUI/CLIの自作DLL各5件、PDB/CodeView等計83パスで実環境パス混入0件。変更ソースと資料も検査した。実素材の検証レポートは集計だけで、素材名/実パス/個別hash/画像を保存していない。旧レポートとGit履歴は削除・書き換えしていない。
+
+再現はREADMEの固定SDK wrapperと`scripts/verify-release.ps1`、`scripts/smoke-library.py --published`。実素材検証は実行時の`SPRITE_TEST_DIRECTORY`から読み、`artifacts/phase03-validation/real-library.json`に集計を出した。これらはローカル受入であり、上記のエンジン実画面・DPI・他OS等の未検証を残す。
 
 ## 取り込みプレビューの自動更新（2026-11-25）
 
@@ -6,7 +35,7 @@
 
 追加テストは自動初回表示・連続変更の集約と最新画像の表示、入力不正/閉じる時の待機キャンセル。既存の古い結果拒否・失敗時再試行・BMP設定テストも自動更新に合わせた。locked restore、警告0のRelease build、全138件のテスト（113+25）が成功した。発行GUIも更新し、合成SPRで起動・応答・原本不変を確認した。
 
-## 現在の到達点: Phase 2
+## Phase 2完了時の記録
 
 F08–F10を実装。SPR writerと保存、PNG/BMPからの新規作成・追加・置換、共有パレット生成、フレーム/group/原点/ヘッダー/パレット編集、Undo/Redo、未保存確認、CLI validateに対応する。機能と画面配置は独立に評価し、現在のダークUIとメニューを拡張した。Phase 3には着手していない。
 

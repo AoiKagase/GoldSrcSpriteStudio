@@ -1,6 +1,6 @@
 """Run the built CLI against original synthetic fixtures and record real process results."""
 from pathlib import Path
-import hashlib,json,subprocess,tempfile,time,platform
+import hashlib,json,subprocess,tempfile,time
 
 root=Path(__file__).resolve().parent.parent
 dotnet=root/'.tools/dotnet/dotnet.exe'
@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix='cli-smoke-',dir=root/'artifacts') as te
     assert hashlib.sha256((out/'composite.png').read_bytes()).hexdigest()==pngBefore
 after={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in fixtures.glob('*.spr')}
 assert before==after
-report={'platform':platform.platform(),'sourceHashesUnchanged':True,'existingPngPreserved':True,'checks':records}
+report={'target':'Windows x64','sourceHashesUnchanged':True,'existingPngPreserved':True,'checks':records}
 (root/'artifacts/cli-smoke-results.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
 print(f'PASS: {len(records)} actual CLI invocations; 20 frame PNGs; input hashes unchanged.')
 perf=next(x for x in records if 'performance-256x256x32.spr' in ' '.join(x['args']))

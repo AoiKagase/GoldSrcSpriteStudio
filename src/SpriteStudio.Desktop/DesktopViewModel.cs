@@ -15,6 +15,7 @@ public sealed record PropertyItem(string Label, string Value);
 public sealed partial class DesktopViewModel : ObservableObject, IDisposable
 {
     private readonly Func<SpriteDocument, SpriteFrame, RenderSettings, CancellationToken, Task<RgbaImage>> renderFrame;
+    private readonly Func<string, CancellationToken, Task<bool>> detectQuake;
     private readonly SpriteService service = new();
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? opening;
@@ -34,6 +35,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     private sealed record RenderRequest(SpriteDocument Document, SpriteFrame Frame, RenderSettings Settings, int Version);
 
     public Localization Strings { get; } = new();
+    public AssetBrowserViewModel Browser { get; }
     public ObservableCollection<string> Frames { get; } = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasDocument)), NotifyPropertyChangedFor(nameof(CanInteract)), NotifyPropertyChangedFor(nameof(FileName))]
     private OpenedSprite? current;
@@ -58,10 +60,13 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ExportHint))] private int exportModeIndex;
     [ObservableProperty] private bool overwrite;
 
-    public DesktopViewModel(Func<SpriteDocument, SpriteFrame, RenderSettings, CancellationToken, Task<RgbaImage>>? renderer = null)
+    public DesktopViewModel(Func<SpriteDocument, SpriteFrame, RenderSettings, CancellationToken, Task<RgbaImage>>? renderer = null,
+        Func<string, CancellationToken, Task<bool>>? quakeDetector = null)
     {
         renderFrame = renderer ?? ((document, frame, settings, token) => Task.Run(() => SpriteRenderer.Render(document, frame, settings, token), token));
+        detectQuake = quakeDetector ?? DetectQuakeAsync;
         Status = Strings["Ready"];
+        Browser = new(Strings);
         PreviousCommand = new RelayCommand(() => MoveFrame(-1));
         NextCommand = new RelayCommand(() => MoveFrame(1));
         PlaybackCommand = new RelayCommand(TogglePlayback);
@@ -121,7 +126,8 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         }
     }
 
-    public async Task OpenPathAsync(string path, CancellationToken cancellationToken = default)
+    public async Task OpenPathAsync(string path, CancellationToken cancellationToken = default,
+        Func<CancellationToken, Task<string?>>? quakePalette = null)
     {
         if (disposed) return;
         opening?.Cancel();
@@ -131,8 +137,18 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
         ChangeBusy(1); Pause(); ErrorMessage = ""; Status = Strings["Loading"];
         try
         {
-            var result = await service.OpenAsync(path, source.Token);
-            var nextEditor = await Task.Run(() => new SpriteEditSession(result.Document), source.Token);
+            OpenedSprite result;
+            var converted = quakePalette is not null && await detectQuake(path, source.Token);
+            source.Token.ThrowIfCancellationRequested();
+            if (converted)
+            {
+                var palettePath = await quakePalette!(source.Token);
+                source.Token.ThrowIfCancellationRequested();
+                if (palettePath is null) { Status = Strings["Cancelled"]; return; }
+                result = new("", await Task.Run(() => ReadQuakeDocument(path, palettePath, source.Token), source.Token));
+            }
+            else result = await service.OpenAsync(path, source.Token);
+            var nextEditor = await Task.Run(() => new SpriteEditSession(result.Document, initiallySaved: !converted), source.Token);
             if (disposed || source.IsCancellationRequested || version != openVersion) return;
             var newFrames = result.Document.Flatten((double)SingleFps);
             var background = BackgroundIndex; var color = CustomColor;
@@ -146,7 +162,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
             suppressSelection = true; SelectedFrameIndex = 0; suppressSelection = false;
             RefreshSelection();
             PreviewFrame = newFrames[0].Frame; RenderedSettings = settings; PreviewImage = image;
-            Status = Strings["Ready"];
+            Status = Strings[IsDirty ? "Modified" : "Ready"];
             if (background != BackgroundIndex || color != CustomColor) QueueRender();
         }
         catch (OperationCanceledException) { if (!disposed && version == openVersion) Status = Strings["Cancelled"]; }
@@ -209,7 +225,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         if (disposed) return;
-        disposed = true; lifetime.Cancel(); clock?.Pause(); lifetime.Dispose();
+        disposed = true; Browser.Dispose(); lifetime.Cancel(); clock?.Pause(); lifetime.Dispose();
     }
     private void Pause() { clock?.Pause(); IsPlaying = false; }
     private void ChangeBusy(int delta)
@@ -299,7 +315,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     }
     partial void OnLanguageIndexChanged(int value)
     {
-        Strings.SetLanguage(value); RebuildFrameLabels(); RefreshSelection();
+        Strings.SetLanguage(value); Browser.RefreshLanguage(); RebuildFrameLabels(); RefreshSelection();
         OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(PlayLabel)); OnPropertyChanged(nameof(ExportHint));
         Status = Strings["Ready"];

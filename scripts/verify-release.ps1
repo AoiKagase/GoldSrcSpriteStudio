@@ -1,4 +1,4 @@
-param([string]$RealSpriteDirectory, [string]$PublishRoot = 'artifacts/publish/phase02')
+param([string]$RealSpriteDirectory, [string]$PublishRoot = 'artifacts/publish/phase03')
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $repoRoot
@@ -20,6 +20,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Fixture generation failed.' }
 & python scripts/smoke-cli.py
 if ($LASTEXITCODE -ne 0) { throw 'CLI smoke failed.' }
+& python scripts/smoke-library.py --published --publish-root $PublishRoot
+if ($LASTEXITCODE -ne 0) { throw 'Phase 3 CLI smoke failed.' }
 if ($RealSpriteDirectory) {
     Invoke-DotNet -CommandArguments @('build', 'scripts/RealSprites', '-c', 'Release')
     $localHost = Join-Path $repoRoot '.tools/dotnet/dotnet.exe'

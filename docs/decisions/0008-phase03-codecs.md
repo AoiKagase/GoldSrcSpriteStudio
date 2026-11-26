@@ -8,6 +8,8 @@ v1 を専用のデコーダーで読む。ヘッダーは little-endian の36バ
 
 RGB パレットは利用者が指定した768バイトから256色を取得する。SPR のインデックスはそのまま保持し、255番は Alpha Test の透明として扱う。v1 を開いた文書は Version=1。GoldSrc v2 への明示変換では Version=2 にして保存形式の検証を行い、パレット・インデックス・原点・group・ヘッダー値を保持する。Quake の fullbright と照明は変換対象外。エンジン内での表示一致は未検証。
 
+透明インデックス255を描画しないことは、公式のソフトウェアsprite描画側でも照合した。[Quake sprite描画](https://github.com/id-Software/Quake/blob/master/WinQuake/d_sprite.c)
+
 ## 画像入出力
 
 SkiaSharp 3.119.4 の実行時能力を2×1の合成画像で確認した。GIF の透過と WebP の半透明は直線 RGBA で取り込む。PNG のチャンク検証を維持し、GIF の複数画像と WebP のアニメーションフラグ・チャンクはデコード前に拒否する。静止画像と判定した後も Skia の複数フレーム結果や不完全な画素デコードは拒否する。

@@ -420,9 +420,7 @@
   <data name="SaveFailed" xml:space="preserve">
     <value>保存できませんでした。原本は置換していません。権限や外部変更を確認し、必要なら別名で保存してください。</value>
   </data>
-  <data name="ImageFiles" xml:space="preserve">
-    <value>PNG・BMP画像</value>
-  </data>
+  <data name="ImageFiles" xml:space="preserve"><value>PNG・BMP・静止GIF・静止WebP画像</value></data>
   <data name="LastFrameRequired" xml:space="preserve">
     <value>最後の1フレームは削除できません。</value>
   </data>
@@ -468,4 +466,49 @@
   <data name="TransparencySource" xml:space="preserve"><value>BMP・透明度の設定</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>既定は無効です。色キーはRGB完全一致を透明にします（しきい値1以上）。輝度は元のalphaに乗算します。パレット再生成時は既存フレームにも適用されます。</value></data>
   <data name="RetryPreview" xml:space="preserve"><value>プレビューを再試行</value></data>
+  <data name="Assets" xml:space="preserve"><value>素材</value></data>
+  <data name="BrowseFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>素材名で検索</value></data>
+  <data name="RecursiveScan" xml:space="preserve"><value>サブフォルダーも含める</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>フォルダーを選択してください。</value></data>
+  <data name="LibraryScanning" xml:space="preserve"><value>素材を走査中… {0}件</value></data>
+  <data name="LibraryCount" xml:space="preserve"><value>{0} / {1}件 · 読み取れない場所 {2}件</value></data>
+  <data name="LibraryLimit" xml:space="preserve"><value>{0} / {1}件 · 上限50,000件に到達 · 読み取れない場所 {2}件</value></data>
+  <data name="LibraryFailed" xml:space="preserve"><value>フォルダーを読み取れません。場所とアクセス権を確認してください。</value></data>
+  <data name="LibraryOpenFailed" xml:space="preserve"><value>素材を開けません。ファイルの形式とアクセス権を確認してください。</value></data>
+  <data name="ThumbnailUnavailable" xml:space="preserve"><value>サムネイルを表示できません。Quake v1には外部パレットが必要です。</value></data>
+  <data name="BatchExport" xml:space="preserve"><value>検索結果の一括出力</value></data>
+  <data name="BatchFrames" xml:space="preserve"><value>PNGフレーム（原色RGBA）として出力…</value></data>
+  <data name="BatchSheets" xml:space="preserve"><value>スプライトシートとして出力…</value></data>
+  <data name="BatchProgress" xml:space="preserve"><value>一括出力中 {0} / {1}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>成功 {0}件 · 失敗 {1}件 · {2}</value></data>
+  <data name="BatchItemSucceeded" xml:space="preserve"><value>出力済み</value></data>
+  <data name="BatchItemFailed" xml:space="preserve"><value>読み込みまたは出力に失敗</value></data>
+  <data name="BatchTooLarge" xml:space="preserve"><value>一度の一括出力は4,096件までです。検索で対象を絞ってください。</value></data>
+  <data name="ExportSheet" xml:space="preserve"><value>スプライトシートを出力…</value></data>
+  <data name="ImportSheet" xml:space="preserve"><value>スプライトシートを取り込む…</value></data>
+  <data name="ImportQuake" xml:space="preserve"><value>Quake v1をGoldSrc v2へ変換…</value></data>
+  <data name="ChooseQuakePalette" xml:space="preserve"><value>768byteの外部RGBパレットを選択</value></data>
+  <data name="RawPaletteFiles" xml:space="preserve"><value>外部RGBパレット（768byte）</value></data>
+  <data name="QuakeImportWarning" xml:space="preserve"><value>Quake v1を外部パレットで読み込み、新しいGoldSrc v2文書へ変換します。原本は変更しません。Quake固有の照明・fullbrightの見え方は再現されません。</value></data>
+  <data name="NewOutputFolder" xml:space="preserve"><value>新しい出力フォルダー</value></data>
+  <data name="NewOutputFolderHint" xml:space="preserve"><value>既存データの保全のため、新しいフォルダー名を指定してください。</value></data>
+  <data name="FolderName" xml:space="preserve"><value>フォルダー名</value></data>
+  <data name="ChooseOutputParent" xml:space="preserve"><value>出力先フォルダーを作成する場所を選択</value></data>
+  <data name="CodecCapabilities" xml:space="preserve"><value>対応形式と制限</value></data>
+  <data name="CodecCapabilitiesText" xml:space="preserve"><value>入力: PNG・BMP・静止GIF・静止WebP。アニメGIF/APNG/WebPとTGAは非対応です。
+出力: PNG、PNG＋JSONスプライトシート、GoldSrc SPR v2。
+Quake SPR v1は利用者指定の768byte RGBパレットで読み込み、明示的にGoldSrc v2へ変換します。</value></data>
+  <data name="RefreshFolder" xml:space="preserve"><value>素材フォルダーを再スキャン</value></data>
+  <data name="SheetExportFailed" xml:space="preserve"><value>シートを出力できません。新しい出力先・アクセス権と、4096px/辺のシート上限を確認してください。</value></data>
+  <data name="SheetImportFailed" xml:space="preserve"><value>sheet.pngとschema 1のsheet.jsonが必要です。画像・矩形・パレット・フレーム時刻を確認してください。</value></data>
+  <data name="QuakeImportFailed" xml:space="preserve"><value>Quake SPR v1と768byteの生RGBパレットが必要です。ファイルの形式とアクセス権を確認してください。</value></data>
+  <data name="BatchFailed" xml:space="preserve"><value>一括出力を開始できません。新しい出力先・アクセス権と、対象が1～4096件であることを確認してください。</value></data>
+  <data name="BatchAccessDenied" xml:space="preserve"><value>アクセス権がありません。入力と出力先の権限を確認してください。</value></data>
+  <data name="BatchUnsupportedVersion" xml:space="preserve"><value>未対応のSPR版です。Quake v1は外部パレットを指定して個別に変換してください。</value></data>
+  <data name="BatchUnsupportedData" xml:space="preserve"><value>未対応の形式または描画方式です。</value></data>
+  <data name="BatchLimitExceeded" xml:space="preserve"><value>サイズ・個数が安全上限を超えています。</value></data>
+  <data name="BatchCorruptInput" xml:space="preserve"><value>破損または不正なSPRです。入力データを確認してください。</value></data>
+  <data name="BatchInvalidSheet" xml:space="preserve"><value>データまたはシートサイズが不正です。4096px/辺の上限を確認してください。</value></data>
+  <data name="BatchReadWriteFailed" xml:space="preserve"><value>読み書きできません。ファイルの移動・削除や出力先の使用状況を確認してください。</value></data>
 </root>

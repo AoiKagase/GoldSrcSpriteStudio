@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$SpritePath,
-    [string]$PublishRoot = 'artifacts/publish/phase02'
+    [string]$PublishRoot = 'artifacts/publish/phase03'
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent

@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using SpriteStudio.Core;
 using SpriteStudio.Imaging;
 
@@ -22,7 +23,7 @@ public sealed record ImportDialogContext(bool HasDocument, SpriteTextureFormat F
 public sealed record ImportChoice(SpriteTextureFormat Format, bool KeepPalette, byte AlphaThreshold, Rgb24 Tint,
     Rgb24? ColorKey = null, bool LuminanceAlpha = false);
 
-public static class EditorDialogs
+public static partial class EditorDialogs
 {
     public static Task<HeaderEdit?> HeaderAsync(Window owner, Localization strings, SpriteDocument doc)
     {
@@ -115,14 +116,17 @@ public static class EditorDialogs
         return choice;
     }
 
-    public static async Task<bool> ConfirmAsync(Window owner, Localization strings, string message)
+    public static async Task<bool> ConfirmAsync(Window owner, Localization strings, string message, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var modal = new Modal(owner, strings, "ConfirmEdit", 280);
         modal.Body.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
         var confirmed = false;
         modal.Action("Apply", "ApplyButton", () => { confirmed = true; modal.Window.Close(); });
         modal.Cancel(isDefault: true);
+        using var registration = cancellationToken.Register(() => Dispatcher.UIThread.Post(() => { if (modal.Window.IsVisible) modal.Window.Close(); }));
         await modal.Show();
+        cancellationToken.ThrowIfCancellationRequested();
         return confirmed;
     }
 

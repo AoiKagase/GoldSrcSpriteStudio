@@ -108,7 +108,7 @@ public sealed class EditorWindowTests
                     Assert.True(control.Bounds.Width > 0);
                     Assert.True(control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X <= window.Bounds.Width);
                 }
-                var artifactDirectory = Path.Combine(RepositoryRoot(), "artifacts", "phase02-ui");
+                var artifactDirectory = Path.Combine(RepositoryRoot(), "artifacts", "phase03-ui");
                 Directory.CreateDirectory(artifactDirectory);
                 using var image = window.CaptureRenderedFrame();
                 Assert.NotNull(image); Assert.Equal(size.Width, image.PixelSize.Width);
@@ -158,7 +158,7 @@ public sealed class EditorWindowTests
     }
 
     private static T Find<T>(Window window, string name) where T : Control
-        => Assert.Single(window.GetLogicalDescendants().OfType<T>(), control => control.Name == name);
+        => Assert.Single(window.GetLogicalDescendants().OfType<T>().Distinct(), control => control.Name == name);
     private static void Click(Window window, string name) => Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     private static async Task UntilAsync(Func<bool> condition)
     {

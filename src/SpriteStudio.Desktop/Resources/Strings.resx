@@ -420,9 +420,7 @@
   <data name="SaveFailed" xml:space="preserve">
     <value>Save failed before replacement. Check permissions or external changes, or save to a new file.</value>
   </data>
-  <data name="ImageFiles" xml:space="preserve">
-    <value>PNG and BMP images</value>
-  </data>
+  <data name="ImageFiles" xml:space="preserve"><value>PNG, BMP, static GIF and static WebP images</value></data>
   <data name="LastFrameRequired" xml:space="preserve">
     <value>The last frame cannot be deleted.</value>
   </data>
@@ -468,4 +466,49 @@
   <data name="TransparencySource" xml:space="preserve"><value>BMP and transparency source</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>Disabled by default. Color key requires an exact RGB match and a threshold of at least 1. Luminance multiplies the original alpha. Palette regeneration also applies these options to existing frames.</value></data>
   <data name="RetryPreview" xml:space="preserve"><value>Retry preview</value></data>
+  <data name="Assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="BrowseFolder" xml:space="preserve"><value>Open folder…</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>Search asset names</value></data>
+  <data name="RecursiveScan" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>Choose a folder to browse.</value></data>
+  <data name="LibraryScanning" xml:space="preserve"><value>Scanning assets… {0}</value></data>
+  <data name="LibraryCount" xml:space="preserve"><value>{0} / {1} assets · {2} unreadable locations</value></data>
+  <data name="LibraryLimit" xml:space="preserve"><value>{0} / {1} assets · 50,000 limit reached · {2} unreadable locations</value></data>
+  <data name="LibraryFailed" xml:space="preserve"><value>Cannot scan the folder. Check its location and access permissions.</value></data>
+  <data name="LibraryOpenFailed" xml:space="preserve"><value>Cannot open the asset. Check the file format and access permissions.</value></data>
+  <data name="ThumbnailUnavailable" xml:space="preserve"><value>Thumbnail unavailable. Quake v1 requires an external palette.</value></data>
+  <data name="BatchExport" xml:space="preserve"><value>Export search results</value></data>
+  <data name="BatchFrames" xml:space="preserve"><value>Export raw RGBA PNG frames…</value></data>
+  <data name="BatchSheets" xml:space="preserve"><value>Export sprite sheets…</value></data>
+  <data name="BatchProgress" xml:space="preserve"><value>Batch export {0} / {1}</value></data>
+  <data name="BatchResult" xml:space="preserve"><value>Succeeded: {0} · Failed: {1} · {2}</value></data>
+  <data name="BatchItemSucceeded" xml:space="preserve"><value>Exported</value></data>
+  <data name="BatchItemFailed" xml:space="preserve"><value>Could not read or export</value></data>
+  <data name="BatchTooLarge" xml:space="preserve"><value>A batch supports up to 4,096 assets. Narrow the search first.</value></data>
+  <data name="ExportSheet" xml:space="preserve"><value>Export sprite sheet…</value></data>
+  <data name="ImportSheet" xml:space="preserve"><value>Import sprite sheet…</value></data>
+  <data name="ImportQuake" xml:space="preserve"><value>Convert Quake v1 to GoldSrc v2…</value></data>
+  <data name="ChooseQuakePalette" xml:space="preserve"><value>Choose a 768-byte external RGB palette</value></data>
+  <data name="RawPaletteFiles" xml:space="preserve"><value>External RGB palette (768 bytes)</value></data>
+  <data name="QuakeImportWarning" xml:space="preserve"><value>Load Quake v1 with an external palette and convert it to a new GoldSrc v2 document. The original stays unchanged. Quake lighting and fullbright appearance are not reproduced.</value></data>
+  <data name="NewOutputFolder" xml:space="preserve"><value>New output folder</value></data>
+  <data name="NewOutputFolderHint" xml:space="preserve"><value>Use a new folder name to protect existing data.</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="ChooseOutputParent" xml:space="preserve"><value>Choose where to create the output folder</value></data>
+  <data name="CodecCapabilities" xml:space="preserve"><value>Supported formats and limits</value></data>
+  <data name="CodecCapabilitiesText" xml:space="preserve"><value>Input: PNG, BMP, static GIF and static WebP. Animated GIF/APNG/WebP and TGA are unsupported.
+Output: PNG, PNG + JSON sprite sheets and GoldSrc SPR v2.
+Quake SPR v1 requires a user-supplied 768-byte RGB palette and explicit conversion to GoldSrc v2.</value></data>
+  <data name="RefreshFolder" xml:space="preserve"><value>Rescan asset folder</value></data>
+  <data name="SheetExportFailed" xml:space="preserve"><value>Cannot export the sheet. Check the new destination, permissions and 4096-pixel canvas side limit.</value></data>
+  <data name="SheetImportFailed" xml:space="preserve"><value>Import requires sheet.png and schema 1 sheet.json. Check image bounds, palette and frame timings.</value></data>
+  <data name="QuakeImportFailed" xml:space="preserve"><value>Import requires Quake SPR v1 and a raw 768-byte RGB palette. Check file format and permissions.</value></data>
+  <data name="BatchFailed" xml:space="preserve"><value>Cannot start batch export. Check the new destination, permissions and selection of 1–4096 assets.</value></data>
+  <data name="BatchAccessDenied" xml:space="preserve"><value>Access denied. Check input and output permissions.</value></data>
+  <data name="BatchUnsupportedVersion" xml:space="preserve"><value>Unsupported SPR version. Convert Quake v1 separately with an external palette.</value></data>
+  <data name="BatchUnsupportedData" xml:space="preserve"><value>Unsupported format or texture mode.</value></data>
+  <data name="BatchLimitExceeded" xml:space="preserve"><value>Input size or count exceeds the safety limit.</value></data>
+  <data name="BatchCorruptInput" xml:space="preserve"><value>Corrupt or invalid SPR. Check the input data.</value></data>
+  <data name="BatchInvalidSheet" xml:space="preserve"><value>Invalid data or sheet size. Check the 4096-pixel side limit.</value></data>
+  <data name="BatchReadWriteFailed" xml:space="preserve"><value>Cannot read or write. Check for moved/deleted files or an output location in use.</value></data>
 </root>

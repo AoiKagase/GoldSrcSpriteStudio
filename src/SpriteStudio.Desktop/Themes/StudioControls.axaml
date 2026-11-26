@@ -50,6 +50,13 @@
     <Setter Property="Foreground" Value="{DynamicResource Studio.Text}" />
   </Style>
   <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="ListBox.assets"><Setter Property="Padding" Value="2" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="ListBox.assets ListBoxItem">
+    <Setter Property="Padding" Value="4" /><Setter Property="Margin" Value="0,1" /><Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="ListBox.assets ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Studio.Selection}" /><Setter Property="Foreground" Value="{DynamicResource Studio.Text}" />
+  </Style>
   <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Studio.Muted}" /></Style>
   <Style Selector="TextBlock.hint"><Setter Property="Foreground" Value="{DynamicResource Studio.Muted}" /><Setter Property="FontSize" Value="12" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
   <Style Selector="Expander.inspector"><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>

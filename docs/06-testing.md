@@ -37,3 +37,12 @@ T01〜T11の適用範囲で61件成功。切断全位置・安全上限・不正
 T12〜T14とGUI/CLIの追加回帰を含め138件成功（113+25）、失敗/skip 0。無変更SPRは4モード・groupの合成fixtureと実素材223件でbyte一致。保存先読み取り専用・外部変更・別名ディレクトリー・キャンセル時の保全、共有パレット保持/再生成、Alpha Testの255予約、Index Alpha、BMP色キー/輝度、履歴・未保存確認・プレビュー失効を検証した。
 
 実素材の原本は223件すべてSHA-256不変。実素材にないNormal/groupは合成検証。T15は未実施。画像取り込みの同期native decode内部は即時中断不可。最終復元/発行結果と配布物情報検査はIMPLEMENTATION_STATUS.mdへ記録する。
+
+## Phase 3受入
+50,001件で上限、キャンセル、子reparse非追跡を確認。5,000件のheadless一覧で実現行数の上限と最小幅を確認し、走査中も文書編集可能とする。走査中の再帰変更、遅れた検索状態、遅い形式判定と新しい文書、素材側Deleteの保護を回帰テストで検証する。
+
+シートは4モード/groupのmetadata・画素往復、JSON欠落/重複/未知プロパティ・矩形・個数・積・時刻・既存出力・staging cleanupを確認。一括と個別のPNG byte一致、失敗とキャンセルの部分結果を確認。Quakeはsingle/group、全切断、外部palette厳密長とv2変換、原本保持を確認。GIF/WebPの実codecの透明度とアニメーション拒否を検証し、APNG/TGAは非対応を記録する。最終件数と発行結果はIMPLEMENTATION_STATUS.md参照。
+
+再現: `python scripts/smoke-library.py`、発行版は`python scripts/smoke-library.py --published`。すべて合成素材を使い、レポートは集計のみとし実環境のパスを残さない。エンジン画面・実機DPI・クリーンOSは継続して未検証。
+
+Phase 3最終結果: 全215件（データ/CLI177、GUI38）成功、失敗/skip0。実素材223件の走査/thumbnailと全原本hash不変、発行CLI29チェックと従来CLI19チェック、発行GUI起動・依存/情報検査が成功。

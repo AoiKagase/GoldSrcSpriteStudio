@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window
     private async void OnOpened(object? sender, EventArgs e)
     {
         timer.Start();
-        if (initialPath is not null) { await ViewModel.OpenPathAsync(initialPath); PreviewSurface.Fit(); }
+        if (initialPath is not null) await OpenAssetPathAsync(initialPath, confirmLeave: false);
     }
     private void OnClosed(object? sender, EventArgs e)
     {
@@ -67,7 +67,7 @@ public sealed partial class MainWindow : Window
                 FileTypeFilter = [new FilePickerFileType(ViewModel.Strings["SpriteFiles"]) { Patterns = ["*.spr"] }]
             });
             if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
-            { await ViewModel.OpenPathAsync(path); PreviewSurface.Fit(); }
+            { await OpenAssetPathAsync(path, confirmLeave: false); }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         { ViewModel.ReportError(ex); }
@@ -132,10 +132,15 @@ public sealed partial class MainWindow : Window
     {
         if (ViewModel.IsBusy) return;
         var paths = e.DataTransfer.TryGetFiles()?.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray() ?? [];
-        if (paths.Length != 0 && paths.All(path => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".bmp"))
+        if (paths.Length == 1 && Directory.Exists(paths[0]))
+        {
+            this.FindControl<TabControl>("NavigationTabs")!.SelectedIndex = 1;
+            await ViewModel.Browser.ScanAsync(paths[0]);
+        }
+        else if (paths.Length != 0 && paths.All(path => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".bmp" or ".gif" or ".webp"))
             await ImportFilesAsync(paths, false);
         else if (paths.FirstOrDefault() is { } path && await CanLeaveDocumentAsync())
-        { await ViewModel.OpenPathAsync(path); PreviewSurface.Fit(); }
+        { await OpenAssetPathAsync(path, confirmLeave: false); }
         e.Handled = true;
     }
     private async void OnKeyDown(object? sender, KeyEventArgs e)
@@ -154,6 +159,12 @@ public sealed partial class MainWindow : Window
         if (e.Key == Key.O && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         { e.Handled = true; await ChooseOpenAsync(); return; }
         if (e.KeyModifiers != KeyModifiers.None) return;
+        if (this.FindControl<ListBox>("AssetList")?.IsKeyboardFocusWithin == true)
+        {
+            if (e.Key == Key.Enter && ViewModel.Browser.SelectedAsset is { } asset)
+            { e.Handled = true; await OpenAssetPathAsync(asset.Path); }
+            return;
+        }
         if (e.Source is Visual menuVisual && (menuVisual is MenuItem or Menu || menuVisual.FindAncestorOfType<MenuItem>() is not null || menuVisual.FindAncestorOfType<Menu>() is not null)) return;
         if (e.Source is Visual visual && (visual is TextBox || visual.FindAncestorOfType<TextBox>() is not null || visual is NumericUpDown || visual.FindAncestorOfType<NumericUpDown>() is not null || visual is ComboBox || visual.FindAncestorOfType<ComboBox>() is not null)) return;
         switch (e.Key)
