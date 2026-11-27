@@ -66,7 +66,7 @@ public sealed class LibraryGuiTests
     }
 
     [AvaloniaFact]
-    public async Task BrowsingKeepsTheEditorInteractiveAndDeleteInAssetsDoesNotDeleteAFrame()
+    public async Task BrowsingKeepsEditingSafeAndSpaceControlsPlaybackFromAssets()
     {
         var root = Scratch();
         var window = new MainWindow(); window.Show();
@@ -88,6 +88,17 @@ public sealed class LibraryGuiTests
             await window.ViewModel.WaitForIdleAsync();
             Assert.Same(document, window.ViewModel.Current);
             Assert.False(window.ViewModel.IsDirty);
+            var play = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Space, Source = row };
+            row.RaiseEvent(play);
+            Assert.True(window.ViewModel.IsPlaying);
+            Assert.True(play.Handled);
+            row.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Space, Source = row });
+            Assert.False(window.ViewModel.IsPlaying);
+            var search = window.FindControl<TextBox>("AssetSearch")!;
+            Assert.True(search.Focus());
+            search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Space, Source = search });
+            Assert.False(window.ViewModel.IsPlaying);
+            Assert.Same(document, window.ViewModel.Current);
         }
         finally { window.Close(); RemoveScratch(root); }
     }

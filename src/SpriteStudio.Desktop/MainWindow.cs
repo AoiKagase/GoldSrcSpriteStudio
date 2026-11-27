@@ -161,6 +161,8 @@ public sealed partial class MainWindow : Window
         if (e.KeyModifiers != KeyModifiers.None) return;
         if (this.FindControl<ListBox>("AssetList")?.IsKeyboardFocusWithin == true)
         {
+            if (e.Key == Key.Space)
+            { ViewModel.TogglePlayback(); e.Handled = true; return; }
             if (e.Key == Key.Enter && ViewModel.Browser.SelectedAsset is { } asset)
             { e.Handled = true; await OpenAssetPathAsync(asset.Path); }
             return;
