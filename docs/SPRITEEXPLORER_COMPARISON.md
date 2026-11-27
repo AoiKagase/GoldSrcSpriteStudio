@@ -1,8 +1,30 @@
 # SpriteExplorerとの機能比較
 
-調査日: 2026-11-25。対象: 導入済みSpriteExplorerとSprite Studio commit `bb7d0b0`。
+初回調査日: 2026-11-25。当時の対象: 導入済みSpriteExplorerとSprite Studio commit `bb7d0b0`。
 
-## 結論
+## Phase 3後の継承監査（2026-11-27）
+
+現在の実装（`28e333c`）と既存のヘルプ/静的UI候補/REA補助記録を再照合した。新たなSpriteExplorer実操作やGhidra解析は実行していない。Phase 0–3完了は既存ロードマップの完了を意味し、SpriteExplorer全機能の継承完了ではない。以下の不足はPhase 4の既存項目だけでは回収されず、未割当としてロードマップへ記録する。
+
+| 分類 | 現在のSprite Studio | SpriteExplorer側の根拠・確度 |
+|---|---|---|
+| QCによる作成/出力 | QC入力・QC出力とも未実装。SPR/シート保存は別形式のため代替にはならない。 | SE-H1/H3とQCのUI候補。実入出力は未検証。 |
+| 作成時の入力フレームソート | 手動の順序変更は対応。入力名等による自動ソートは未実装。 | SE-H1とSortのUI候補。ソート規則は未確認。 |
+| パレット生成元frame指定 | 部分対応。全体再生成と既存palette保持は可能だが、生成元frameの指定操作はない。基準画像を先に取り込み、既存palette保持で他画像を追加する迂回は可能。 | SE-H1/H2と生成元frameのUI候補。アルゴリズムや出力の一致は未検証。 |
+| PAL/JASCパレット出力 | 未実装。パレット閲覧・色編集とは別機能。 | SE-B1の出力メニュー候補。書式と実出力は未検証。パレット入力の対応は今回の記録では確定しない。 |
+| BMP/TGA画像出力 | PNG出力のみ。BMP/TGA出力は未実装。BMPの出力bit深度もSpriteExplorer実出力で要確認。 | SE-H3、SE-B1の単一/複数BMP・TGA出力候補。 |
+| TGA画像入力 | 未実装。現在のSkiaでは非対応と確認したが、機能継承を完了したという意味ではない。 | SE-B1等の画像形式候補。SpriteExplorer実入力の条件は未検証。 |
+| アニメGIF出力 | 未実装。静止GIF入力は対応済みだが別機能。 | SE-H3、SE-B1のアニメGIF出力候補。時刻・透過・量子化の実出力は未検証。 |
+| クリップボード連携 | 未実装。PNGファイル経由の外部編集とは別機能。 | SE-H3の記載。コピー対象・形式・貼り付け対応範囲は未確認。 |
+| フォルダー巡回・PAK | フォルダー検索/サムネイル/素材切替は対応。PAKはPhase 4予定。 | SE-H2/H3、SE-B1。 |
+
+対応済みの基礎はSPR作成/保存、PNG/BMP等の静止画像入力、追加/削除/手動移動、形式/方向/原点/パレット/group時刻の編集、Undo/Redo、素材一覧、一括PNG/シートである。SpriteExplorer側で既存SPRの直接編集、Undo、group時刻編集が可能かは引き続き未確認であり、本製品の対応から逆算しない。
+
+ディザは本製品で未実装だが、今回再確認した記録からSpriteExplorerの対応を確定できないため「確認済みの継承漏れ」には数えない。JPEG等も同様に要追加調査とする。複数項目の同時追加/移動、ソート規則、出力bit深度、GIFの時刻・透過、QC/PAL/JASC書式は実操作の受入確認が必要である。UI配置の再現は要件にしない。
+
+過去の比較表は以下に調査当時の記録として保持する。現在の対応状況はこの監査とIMPLEMENTATION_STATUS.mdを参照する。
+
+## 結論（初回調査時点）
 
 **Phase 2実装後の追記:** SPR writer・新規作成・PNG/BMP入力・共有パレット・フレーム/group/原点/ヘッダー/パレット編集・履歴・保存を実装した。以下のPhase 1比較は調査当時の証拠として保持する。作成機能の基礎は実現したが、QC入出力・palette生成元フレームの選択・dither・BMP出力等は未実装であり、SpriteExplorerの全機能互換とは扱わない。機能の現在値はIMPLEMENTATION_STATUS.mdを参照。
 
@@ -31,11 +53,11 @@ EXE内のAbout captionはVersion 2.12 (build 04/07/2003)。これはバイナリ
 
 同梱HTMLとEXEは読み取りのみ。外部実装のコード、EXE、ゲーム素材はリポジトリへ収録しない。抽出観測はGit除外の`artifacts/spriteexplorer-comparison/`に保存する。
 
-## 比較
+## Phase 1時点の比較（履歴）
 
 SpriteExplorer列の「記載」は同梱ヘルプおよび静的UI候補による。入出力の実操作成功とは区別する。
 
-| 機能 | Sprite Studio現在 | SpriteExplorer 2.12 | 根拠 |
+| 機能 | Sprite Studio当時 | SpriteExplorer 2.12 | 根拠 |
 |---|---|---|---|
 | SPR閲覧・再生 | 対応 | 対応の記載 | SS-S2 / SE-H3 |
 | 新規SPR作成・出力 | 未実装 | BMP/QC wizardの記載 | SS-S1 / SE-H1 |
