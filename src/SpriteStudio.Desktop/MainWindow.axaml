@@ -74,7 +74,7 @@
             <MenuItem Header="{Binding Strings[Origin]}" ToggleType="CheckBox" IsChecked="{Binding ShowOrigin, Mode=TwoWay}" />
             <MenuItem Header="{Binding Strings[Nearest]}" ToggleType="CheckBox" IsChecked="{Binding NearestNeighbor, Mode=TwoWay}" />
             <Separator />
-            <MenuItem Name="DetailsMenu" Header="{Binding Strings[SpriteDetails]}" Click="DetailsClicked" IsEnabled="{Binding CanInteract}" />
+            <MenuItem Name="DetailsMenu" Header="{Binding Strings[SpriteDetails]}" ToggleType="CheckBox" IsChecked="{Binding ShowSpriteDetails, Mode=TwoWay}" />
           </MenuItem>
           <MenuItem Header="{Binding Strings[MenuPlayback]}">
             <MenuItem Header="{Binding PlayLabel}" Command="{Binding PlaybackCommand}" IsEnabled="{Binding CanInteract}" InputGesture="Space" />
@@ -118,7 +118,7 @@
         </StackPanel>
       </Grid>
     </Border>
-    <Grid Grid.Row="1" ColumnDefinitions="260,12,*" Margin="12,12,12,0">
+    <Grid Grid.Row="1" ColumnDefinitions="240,12,*,Auto" Margin="12,12,12,0">
       <Border Background="{DynamicResource Studio.Panel}" BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
 
         <TabControl Name="NavigationTabs" Background="Transparent">
@@ -210,6 +210,28 @@
               </Grid>
             </Grid>
           </Border>
+        </Grid>
+      </Border>
+      <Border Name="SpriteDetailsPanel" Grid.Column="3" Width="260" Margin="12,0,0,0"
+              IsVisible="{Binding ShowSpriteDetails}" Background="{DynamicResource Studio.Panel}"
+              BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="1" CornerRadius="8">
+        <Grid RowDefinitions="48,*">
+          <Border BorderBrush="{DynamicResource Studio.Edge}" BorderThickness="0,0,0,1" Padding="14,0">
+            <TextBlock Classes="heading" Text="{Binding Strings[SpriteDetails]}" VerticalAlignment="Center" />
+          </Border>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="14,14">
+              <TextBlock Name="DetailsEmpty" Text="{Binding Strings[DetailsEmpty]}" IsVisible="{Binding !HasDocument}"
+                         TextWrapping="Wrap" Classes="muted" />
+              <StackPanel Spacing="16" IsVisible="{Binding HasDocument}">
+                <SelectableTextBlock Name="DetailsFrameStatus" Text="{Binding FrameStatus}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <SelectableTextBlock Name="DetailsText" Text="{Binding Metadata}" TextWrapping="Wrap" FontSize="12" LineHeight="22" />
+                <TextBlock Text="{Binding Strings[Palette]}" FontWeight="SemiBold" />
+                <local:PaletteControl Name="DetailsPalette" Document="{Binding Current.Document}" Width="224" Height="224"
+                                      HorizontalAlignment="Left" AutomationProperties.Name="{Binding Strings[Palette]}" />
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
         </Grid>
       </Border>
     </Grid>

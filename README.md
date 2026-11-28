@@ -7,10 +7,10 @@ GoldSrc SPR v2の閲覧・再生・編集・保存・素材管理ツール。Pha
 この作業環境の発行済みGUI:
 
 ```powershell
-.\artifacts\publish\phase03-picker\desktop\SpriteStudio.Desktop.exe $env:SPRITE_TEST_FILE
+.\artifacts\publish\phase03-details\desktop\SpriteStudio.Desktop.exe $env:SPRITE_TEST_FILE
 ```
 
-GUIではCtrl+O、ドラッグ＆ドロップ、起動引数から1ファイルを開けます。左の一覧または下部のシークバーでフレーム選択、中央でホイール拡縮・中ドラッグ移動・Fで全体表示、Spaceで再生／停止。全フレーム出力とPNG出力方式は「ファイル」、背景・補間・原点と保存値/パレットの詳細は「表示」、ループ・倍率・single用FPSは「再生」、言語/テーマは「設定」へまとめています。groupはファイルの累積時刻の差分を使います。
+GUIではCtrl+O、ドラッグ＆ドロップ、起動引数から1ファイルを開けます。左の一覧または下部のシークバーでフレーム選択、中央でホイール拡縮・中ドラッグ移動・Fで全体表示、Spaceで再生／停止。全フレーム出力とPNG出力方式は「ファイル」、保存値/パレットの詳細は右側に常設し、「表示」で開閉できます。背景・補間・原点は「表示」、ループ・倍率・single用FPSは「再生」、言語/テーマは「設定」へまとめています。groupはファイルの累積時刻の差分を使います。
 
 ## 編集・保存（Phase 2）
 

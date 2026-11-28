@@ -53,6 +53,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IDisposable
     [ObservableProperty] private int backgroundIndex;
     [ObservableProperty] private string customColor = "#202020";
     [ObservableProperty] private bool showOrigin = true;
+    [ObservableProperty] private bool showSpriteDetails = true;
     [ObservableProperty] private bool nearestNeighbor = true;
     [ObservableProperty] private bool loop = true;
     [ObservableProperty] private decimal playbackSpeed = 1;

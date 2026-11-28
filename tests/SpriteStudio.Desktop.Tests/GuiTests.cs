@@ -82,12 +82,23 @@ public sealed class GuiTests
             window.FindControl<MenuItem>("LightThemeMenu")!.IsChecked = true;
             Assert.Equal(1, window.ViewModel.LanguageIndex); Assert.Equal(1, window.ViewModel.ThemeIndex);
             preferences.IsSubMenuOpen = false;
-            var detailsTask = window.ShowDetailsAsync();
-            var details = Assert.Single(window.OwnedWindows);
-            var detailContent = Assert.IsType<StackPanel>(Assert.IsType<ScrollViewer>(details.Content).Content);
-            Assert.Contains(detailContent.Children.OfType<SelectableTextBlock>(), text => text.Name == "DetailsText" && text.Text == window.ViewModel.Metadata);
-            Assert.Single(detailContent.Children.OfType<PaletteControl>());
-            details.Close(); await detailsTask;
+            var details = window.FindControl<Border>("SpriteDetailsPanel");
+            Assert.NotNull(details); Assert.True(details.IsVisible);
+            window.UpdateLayout();
+            var detailPosition = details.TranslatePoint(default, window)!.Value;
+            var previewPosition = window.PreviewSurface.TranslatePoint(default, window)!.Value;
+            Assert.True(detailPosition.X > previewPosition.X + window.PreviewSurface.Bounds.Width);
+            Assert.Equal(window.ViewModel.Metadata, window.FindControl<SelectableTextBlock>("DetailsText")!.Text);
+            Assert.Same(window.ViewModel.Current!.Document, window.FindControl<PaletteControl>("DetailsPalette")!.Document);
+            Assert.Empty(window.OwnedWindows);
+            var previewWidth = window.PreviewSurface.Bounds.Width;
+            window.FindControl<MenuItem>("DetailsMenu")!.IsChecked = false; window.UpdateLayout();
+            Assert.False(details.IsVisible); Assert.True(window.PreviewSurface.Bounds.Width > previewWidth);
+            window.FindControl<MenuItem>("DetailsMenu")!.IsChecked = true; window.UpdateLayout();
+            window.ViewModel.SelectedFrameIndex = 0;
+            Assert.Equal(window.ViewModel.FrameStatus, window.FindControl<SelectableTextBlock>("DetailsFrameStatus")!.Text);
+            Assert.Equal(window.ViewModel.Metadata, window.FindControl<SelectableTextBlock>("DetailsText")!.Text);
+            await window.ViewModel.WaitForRenderAsync();
             Capture(window, "studio-light-english.png", 1240, 820);
         }
         finally { window.Close(); Directory.Delete(temporaryDirectory, true); }
@@ -96,7 +107,7 @@ public sealed class GuiTests
         {
             target.UpdateLayout(); target.PreviewSurface.Fit();
             Assert.Equal(width, target.Bounds.Width); Assert.Equal(height, target.Bounds.Height);
-            var directory = Path.GetFullPath("../../../../../artifacts/ui-refinement", AppContext.BaseDirectory);
+            var directory = Path.GetFullPath("../../../../../artifacts/details-ui", AppContext.BaseDirectory);
             Directory.CreateDirectory(directory);
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
             using var capture = target.CaptureRenderedFrame();

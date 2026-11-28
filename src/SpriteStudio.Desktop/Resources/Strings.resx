@@ -241,7 +241,7 @@
     <value>_Settings</value>
   </data>
   <data name="SpriteDetails" xml:space="preserve">
-    <value>Sprite details…</value>
+    <value>Sprite details</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Close</value>
@@ -522,4 +522,5 @@ Quake SPR v1 requires a user-supplied 768-byte RGB palette and explicit conversi
   <data name="PickerTransparentPixel" xml:space="preserve"><value>This pixel is already transparent. Choose an opaque pixel.</value></data>
   <data name="ColorKeyThresholdZero" xml:space="preserve"><value>Set the alpha threshold to at least 1 to use a transparency color.</value></data>
   <data name="PickerSample" xml:space="preserve"><value>{0}, {1} · {2} · A={3}</value></data>
+  <data name="DetailsEmpty" xml:space="preserve"><value>Open a sprite to view its details.</value></data>
 </root>

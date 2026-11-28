@@ -241,7 +241,7 @@
     <value>設定(_S)</value>
   </data>
   <data name="SpriteDetails" xml:space="preserve">
-    <value>スプライトの詳細…</value>
+    <value>スプライトの詳細</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>閉じる</value>
@@ -522,4 +522,5 @@ Quake SPR v1は利用者指定の768byte RGBパレットで読み込み、明示
   <data name="PickerTransparentPixel" xml:space="preserve"><value>この画素は既に透明です。不透明な画素を選んでください。</value></data>
   <data name="ColorKeyThresholdZero" xml:space="preserve"><value>透過色を使う場合、アルファしきい値を1以上にしてください。</value></data>
   <data name="PickerSample" xml:space="preserve"><value>{0}, {1} · {2} · A={3}</value></data>
+  <data name="DetailsEmpty" xml:space="preserve"><value>スプライトを開くと詳細情報を表示します。</value></data>
 </root>

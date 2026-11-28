@@ -15,6 +15,32 @@ namespace SpriteStudio.Desktop.Tests;
 public sealed class EditorWindowTests
 {
     [AvaloniaFact]
+    public async Task RightDetailsFollowEditsUndoAndDocumentReplacement()
+    {
+        var window = new MainWindow(); window.Show();
+        try
+        {
+            Assert.True(Find<TextBlock>(window, "DetailsEmpty").IsVisible);
+            Assert.Null(Find<PaletteControl>(window, "DetailsPalette").Document);
+            await window.ViewModel.NewDocumentAsync(TestContext.Current.CancellationToken);
+            Assert.False(Find<TextBlock>(window, "DetailsEmpty").IsVisible);
+            var original = window.ViewModel.Current!.Document;
+            await window.ViewModel.EditAsync(doc => SpriteEdits.SetPaletteColor(SpriteEdits.SetOrigin(doc, 0, -17, 23), 0, new(12, 34, 56)),
+                TestContext.Current.CancellationToken);
+            Assert.Contains("(-17, 23)", Find<SelectableTextBlock>(window, "DetailsText").Text!);
+            Assert.Equal(new Rgb24(12, 34, 56), Find<PaletteControl>(window, "DetailsPalette").Document!.Palette[0]);
+            window.ViewModel.UndoEdit();
+            Assert.Same(original, Find<PaletteControl>(window, "DetailsPalette").Document);
+            Assert.DoesNotContain("(-17, 23)", Find<SelectableTextBlock>(window, "DetailsText").Text!);
+            await window.ViewModel.NewDocumentAsync(TestContext.Current.CancellationToken);
+            Assert.Same(window.ViewModel.Current!.Document, Find<PaletteControl>(window, "DetailsPalette").Document);
+            Assert.Equal(window.ViewModel.Metadata, Find<SelectableTextBlock>(window, "DetailsText").Text);
+            Assert.Empty(window.OwnedWindows);
+        }
+        finally { await CloseDiscardAsync(window); }
+    }
+
+    [AvaloniaFact]
     public async Task MovingAFrameKeepsThatFrameSelectedAndDeleteUsesThatSelection()
     {
         var window = new MainWindow(); window.Show();
@@ -108,7 +134,7 @@ public sealed class EditorWindowTests
                     Assert.True(control.Bounds.Width > 0);
                     Assert.True(control.TranslatePoint(new Point(control.Bounds.Width, 0), window)!.Value.X <= window.Bounds.Width);
                 }
-                var artifactDirectory = Path.Combine(RepositoryRoot(), "artifacts", "phase03-ui");
+                var artifactDirectory = Path.Combine(RepositoryRoot(), "artifacts", "details-ui");
                 Directory.CreateDirectory(artifactDirectory);
                 using var image = window.CaptureRenderedFrame();
                 Assert.NotNull(image); Assert.Equal(size.Width, image.PixelSize.Width);

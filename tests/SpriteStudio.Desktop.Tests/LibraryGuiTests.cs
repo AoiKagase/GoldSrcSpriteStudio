@@ -128,7 +128,7 @@ public sealed class LibraryGuiTests
     {
         window.UpdateLayout(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
         using var screenshot = window.CaptureRenderedFrame(); Assert.NotNull(screenshot);
-        var directory = Path.GetFullPath("../../../../../artifacts/phase03-ui", AppContext.BaseDirectory);
+        var directory = Path.GetFullPath("../../../../../artifacts/details-ui", AppContext.BaseDirectory);
         Directory.CreateDirectory(directory);
         screenshot.Save(Path.Combine(directory, file), new PngBitmapEncoderOptions());
     }
