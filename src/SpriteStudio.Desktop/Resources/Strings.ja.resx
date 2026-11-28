@@ -463,7 +463,7 @@
   <data name="UseColorKey" xml:space="preserve"><value>指定RGBを透明にする（Alpha Test）</value></data>
   <data name="ColorKeyRgb" xml:space="preserve"><value>透明色のRGB</value></data>
   <data name="UseLuminanceAlpha" xml:space="preserve"><value>輝度から透明度を作る（Index Alpha）</value></data>
-  <data name="TransparencySource" xml:space="preserve"><value>BMP・透明度の設定</value></data>
+  <data name="TransparencySource" xml:space="preserve"><value>変換の詳細</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>既定は無効です。色キーはRGB完全一致を透明にします（しきい値1以上）。輝度は元のalphaに乗算します。パレット再生成時は既存フレームにも適用されます。</value></data>
   <data name="RetryPreview" xml:space="preserve"><value>プレビューを再試行</value></data>
   <data name="Assets" xml:space="preserve"><value>素材</value></data>
@@ -511,4 +511,15 @@ Quake SPR v1は利用者指定の768byte RGBパレットで読み込み、明示
   <data name="BatchCorruptInput" xml:space="preserve"><value>破損または不正なSPRです。入力データを確認してください。</value></data>
   <data name="BatchInvalidSheet" xml:space="preserve"><value>データまたはシートサイズが不正です。4096px/辺の上限を確認してください。</value></data>
   <data name="BatchReadWriteFailed" xml:space="preserve"><value>読み書きできません。ファイルの移動・削除や出力先の使用状況を確認してください。</value></data>
+  <data name="PickFromImage" xml:space="preserve"><value>画像から選ぶ</value></data>
+  <data name="CancelPicking" xml:space="preserve"><value>採色を解除</value></data>
+  <data name="SourceImage" xml:space="preserve"><value>元画像</value></data>
+  <data name="ConvertedImage" xml:space="preserve"><value>変換後</value></data>
+  <data name="PreviewView" xml:space="preserve"><value>表示する画像</value></data>
+  <data name="ColorKeyScope" xml:space="preserve"><value>同じRGBの画素を取り込む全画像で透明にします。近似色は含みません。</value></data>
+  <data name="PickerIdle" xml:space="preserve"><value>元画像から透過色を取得できます。拡大はホイール、移動は中ボタン。</value></data>
+  <data name="PickerArmed" xml:space="preserve"><value>元画像をクリックして採色 · Escで解除</value></data>
+  <data name="PickerTransparentPixel" xml:space="preserve"><value>この画素は既に透明です。不透明な画素を選んでください。</value></data>
+  <data name="ColorKeyThresholdZero" xml:space="preserve"><value>透過色を使う場合、アルファしきい値を1以上にしてください。</value></data>
+  <data name="PickerSample" xml:space="preserve"><value>{0}, {1} · {2} · A={3}</value></data>
 </root>

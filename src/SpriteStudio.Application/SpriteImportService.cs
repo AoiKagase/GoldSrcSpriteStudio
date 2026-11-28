@@ -119,11 +119,13 @@ public static class SpriteImportService
     }
 
     public static Task<RgbaImage> PreviewAsync(SpriteDocument? document, IReadOnlyList<RgbaImage> images, SpriteImportSettings settings,
-        bool replaceSelected, int selectedIndex, CancellationToken cancellationToken = default)
+        bool replaceSelected, int selectedIndex, CancellationToken cancellationToken = default, int previewImageIndex = 0)
         => Task.Run(() =>
         {
             var next = Build(document, images, settings, replaceSelected, selectedIndex, cancellationToken);
-            var index = document is null ? 0 : replaceSelected || images.Count == 0 ? selectedIndex : document.Flatten().Length;
+            if (previewImageIndex < 0 || previewImageIndex >= Math.Max(1, images.Count))
+                throw new ArgumentOutOfRangeException(nameof(previewImageIndex));
+            var index = document is null ? previewImageIndex : replaceSelected || images.Count == 0 ? selectedIndex : document.Flatten().Length + previewImageIndex;
             return SpriteRenderer.Render(next, next.Flatten()[index].Frame, new(BackgroundKind.Checker), cancellationToken);
         }, cancellationToken);
 }

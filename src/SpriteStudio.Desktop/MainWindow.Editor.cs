@@ -99,7 +99,7 @@ public sealed partial class MainWindow
     {
         var images = await ViewModel.ReadImagesAsync(paths);
         if (images.IsEmpty) return;
-        await ReviewImportAsync(images, replace);
+        await ReviewImportAsync(images, replace, paths.Select(Path.GetFileName).ToArray());
     }
 
     private async void RegeneratePaletteClicked(object? sender, RoutedEventArgs e)
@@ -107,16 +107,17 @@ public sealed partial class MainWindow
         if (ViewModel.CanInteract) await ReviewImportAsync([], false);
     }
 
-    private async Task ReviewImportAsync(IReadOnlyList<RgbaImage> images, bool replace)
+    private async Task ReviewImportAsync(IReadOnlyList<RgbaImage> images, bool replace, IReadOnlyList<string?>? names = null)
     {
         var document = ViewModel.Current?.Document;
         var index = Math.Max(0, ViewModel.SelectedFrameIndex);
         ViewModel.CaptureExportSelection();
         var context = new ImportDialogContext(document is not null, document?.TextureFormat ?? SpriteTextureFormat.AlphaTest, images.Count,
             RegenerateOnly: document is not null && images.Count == 0,
-            ExistingTint: document?.Palette.Length == 256 ? document.Palette[255] : null);
-        var choice = await EditorDialogs.ImportAsync(this, ViewModel.Strings, context, (options, token) =>
-            SpriteImportService.PreviewAsync(document, images, Settings(options), replace, index, token));
+            ExistingTint: document?.Palette.Length == 256 ? document.Palette[255] : null,
+            Sources: images.Select((image, i) => new ImportSource(names?[i] ?? (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), image)).ToArray());
+        var choice = await EditorDialogs.ImportAsync(this, ViewModel.Strings, context, (options, imageIndex, token) =>
+            SpriteImportService.PreviewAsync(document, images, Settings(options), replace, index, token, imageIndex));
         if (choice is not null && ReferenceEquals(document, ViewModel.Current?.Document))
         {
             if (await ViewModel.ImportImagesAsync(images, Settings(choice), replace)) PreviewSurface.Fit();

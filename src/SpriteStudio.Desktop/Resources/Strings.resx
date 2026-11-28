@@ -463,7 +463,7 @@
   <data name="UseColorKey" xml:space="preserve"><value>Make the specified RGB transparent (Alpha Test)</value></data>
   <data name="ColorKeyRgb" xml:space="preserve"><value>Transparent RGB</value></data>
   <data name="UseLuminanceAlpha" xml:space="preserve"><value>Create alpha from luminance (Index Alpha)</value></data>
-  <data name="TransparencySource" xml:space="preserve"><value>BMP and transparency source</value></data>
+  <data name="TransparencySource" xml:space="preserve"><value>Conversion details</value></data>
   <data name="TransparencySourceHint" xml:space="preserve"><value>Disabled by default. Color key requires an exact RGB match and a threshold of at least 1. Luminance multiplies the original alpha. Palette regeneration also applies these options to existing frames.</value></data>
   <data name="RetryPreview" xml:space="preserve"><value>Retry preview</value></data>
   <data name="Assets" xml:space="preserve"><value>Assets</value></data>
@@ -511,4 +511,15 @@ Quake SPR v1 requires a user-supplied 768-byte RGB palette and explicit conversi
   <data name="BatchCorruptInput" xml:space="preserve"><value>Corrupt or invalid SPR. Check the input data.</value></data>
   <data name="BatchInvalidSheet" xml:space="preserve"><value>Invalid data or sheet size. Check the 4096-pixel side limit.</value></data>
   <data name="BatchReadWriteFailed" xml:space="preserve"><value>Cannot read or write. Check for moved/deleted files or an output location in use.</value></data>
+  <data name="PickFromImage" xml:space="preserve"><value>Pick from image</value></data>
+  <data name="CancelPicking" xml:space="preserve"><value>Cancel picking</value></data>
+  <data name="SourceImage" xml:space="preserve"><value>Original</value></data>
+  <data name="ConvertedImage" xml:space="preserve"><value>Converted</value></data>
+  <data name="PreviewView" xml:space="preserve"><value>Preview view</value></data>
+  <data name="ColorKeyScope" xml:space="preserve"><value>Makes exact RGB matches transparent across all imported images. Similar colors are excluded.</value></data>
+  <data name="PickerIdle" xml:space="preserve"><value>Pick a transparency color from the original. Wheel to zoom; middle button to pan.</value></data>
+  <data name="PickerArmed" xml:space="preserve"><value>Click the original to pick a color · Esc to cancel</value></data>
+  <data name="PickerTransparentPixel" xml:space="preserve"><value>This pixel is already transparent. Choose an opaque pixel.</value></data>
+  <data name="ColorKeyThresholdZero" xml:space="preserve"><value>Set the alpha threshold to at least 1 to use a transparency color.</value></data>
+  <data name="PickerSample" xml:space="preserve"><value>{0}, {1} · {2} · A={3}</value></data>
 </root>

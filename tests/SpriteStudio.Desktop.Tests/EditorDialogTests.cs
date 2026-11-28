@@ -16,6 +16,21 @@ namespace SpriteStudio.Desktop.Tests;
 public sealed class EditorDialogTests
 {
     [AvaloniaFact]
+    public async Task ImportOffersDiscoverablePickerButDisablesItWithoutSourcePixels()
+    {
+        var owner = new Window(); owner.Show();
+        try
+        {
+            var pending = EditorDialogs.ImportAsync(owner, new(), new(false, SpriteTextureFormat.AlphaTest, 1),
+                (_, _) => Task.FromResult(new RgbaImage(1, 1, [1, 2, 3, 255])));
+            var dialog = Assert.Single(owner.OwnedWindows);
+            Assert.False(Find<Button>(dialog, "PickColorButton").IsEnabled);
+            dialog.Close(); Assert.Null(await pending);
+        }
+        finally { owner.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task CancelingAConfirmationClosesTheDialogAndKeepsTheOwnerOpen()
     {
         var owner = new Window(); owner.Show();

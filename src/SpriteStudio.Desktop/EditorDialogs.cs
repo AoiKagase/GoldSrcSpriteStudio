@@ -19,7 +19,7 @@ public sealed record PaletteEdit(int Index, Rgb24 Color);
 public sealed record GroupEdit(int Count, float DurationSeconds);
 public enum UnsavedChoice { Save, Discard, Cancel }
 public sealed record ImportDialogContext(bool HasDocument, SpriteTextureFormat Format, int FrameCount, bool RegenerateOnly = false,
-    Rgb24? ExistingTint = null);
+    Rgb24? ExistingTint = null, IReadOnlyList<ImportSource>? Sources = null);
 public sealed record ImportChoice(SpriteTextureFormat Format, bool KeepPalette, byte AlphaThreshold, Rgb24 Tint,
     Rgb24? ColorKey = null, bool LuminanceAlpha = false);
 
@@ -130,144 +130,6 @@ public static partial class EditorDialogs
         return confirmed;
     }
 
-    public static async Task<ImportChoice?> ImportAsync(Window owner, Localization strings, ImportDialogContext context,
-        Func<ImportChoice, CancellationToken, Task<RgbaImage>> preview)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(preview);
-        var modal = new Modal(owner, strings, context.RegenerateOnly ? "RegeneratePalette" : "ImportImages", 760);
-        modal.Window.Width = 700; modal.Window.MinWidth = 480; modal.Window.MinHeight = 420;
-        modal.Hint("ImportLossWarning");
-        var format = modal.Enumeration<SpriteTextureFormat>("TextureFormat", "FormatInput", context.HasDocument ? (int)context.Format : 3);
-        var keepPalette = new CheckBox { Name = "KeepPaletteInput", Content = Label(strings, "KeepExistingPalette"),
-            IsChecked = context.HasDocument && !context.RegenerateOnly, IsVisible = context.HasDocument && !context.RegenerateOnly };
-        modal.Body.Children.Add(keepPalette);
-        var regenerateWarning = modal.Hint("RegeneratePaletteWarning");
-        var threshold = modal.Input("AlphaThreshold", "ThresholdInput", "128");
-        var tint = modal.Input("IndexAlphaTint", "TintInput", Hex(context.ExistingTint ?? new(255, 255, 255)));
-        var colorKey = new CheckBox { Name = "ColorKeyInput", Content = Label(strings, "UseColorKey"), IsChecked = false };
-        var keyRgb = new TextBox { Name = "ColorKeyRgbInput", Text = "#0000FF" };
-        AutomationProperties.SetName(keyRgb, Label(strings, "ColorKeyRgb"));
-        var luminance = new CheckBox { Name = "LuminanceInput", Content = Label(strings, "UseLuminanceAlpha"), IsChecked = false };
-        var sourceOptions = new StackPanel { Spacing = 8 };
-        sourceOptions.Children.Add(colorKey);
-        sourceOptions.Children.Add(keyRgb);
-        sourceOptions.Children.Add(luminance);
-        sourceOptions.Children.Add(new TextBlock { Text = Label(strings, "TransparencySourceHint"), TextWrapping = TextWrapping.Wrap });
-        modal.Body.Children.Add(new Expander { Header = Label(strings, "TransparencySource"), Content = sourceOptions });
-        var surface = new PreviewControl { Name = "ImportPreview", Height = 200, MinHeight = 120, ShowOrigin = false,
-            Settings = new(BackgroundKind.Checker) };
-        modal.Body.Children.Add(surface);
-        var status = modal.Hint("ImportPreviewBusy", "ValidationMessage");
-        var generation = 0;
-        var closed = false;
-        CancellationTokenSource? active = null;
-        ImportChoice? approved = null;
-        ImportChoice? result = null;
-        Button apply = null!;
-        Button previewButton = null!;
-        previewButton = modal.Action("RetryPreview", "PreviewButton", Invalidate);
-        previewButton.IsVisible = false;
-        apply = modal.Action("Apply", "ApplyButton", () =>
-        {
-            if (approved is null || approved != ReadChoice()) return;
-            result = approved; modal.Window.Close();
-        }, isDefault: true);
-        modal.Cancel();
-
-        ImportChoice? ReadChoice()
-        {
-            if (format.SelectedIndex < 0 || format.SelectedIndex > 3) return null;
-            var alpha = 128;
-            var rgb = new Rgb24(255, 255, 255);
-            var keep = context.HasDocument && keepPalette.IsChecked == true;
-            if (format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest && (!Integer(threshold, out alpha) || alpha is < 0 or > 255)) return null;
-            if (format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha)
-            {
-                if (keep) rgb = context.ExistingTint ?? rgb;
-                else if (!Color(tint, out rgb)) return null;
-            }
-            Rgb24? key = null;
-            if (format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest && colorKey.IsChecked == true)
-            {
-                if (alpha == 0 || !Color(keyRgb, out var value)) return null;
-                key = value;
-            }
-            return new(keep ? context.Format : (SpriteTextureFormat)format.SelectedIndex, keep, (byte)alpha, rgb,
-                key, format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha && luminance.IsChecked == true);
-        }
-
-        void Invalidate()
-        {
-            if (closed) return;
-            var keep = context.HasDocument && keepPalette.IsChecked == true;
-            if (keep && format.SelectedIndex != (int)context.Format)
-            {
-                format.SelectedIndex = (int)context.Format;
-                return;
-            }
-            generation++;
-            active?.Cancel(); active = null;
-            approved = null;
-            apply.IsEnabled = false;
-            surface.Opacity = .55;
-            format.IsEnabled = !keep;
-            regenerateWarning.IsVisible = context.HasDocument && !keep;
-            threshold.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
-            tint.IsEnabled = !keep && format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
-            colorKey.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.AlphaTest;
-            keyRgb.IsEnabled = colorKey.IsEnabled && colorKey.IsChecked == true;
-            luminance.IsEnabled = format.SelectedIndex == (int)SpriteTextureFormat.IndexAlpha;
-            var choice = ReadChoice();
-            previewButton.IsEnabled = choice is not null;
-            previewButton.IsVisible = false;
-            status.Text = Label(strings, choice is not null ? "ImportPreviewBusy" : "EditorInvalidNumbers");
-            if (choice is not null) _ = RenderPreview(choice, generation);
-        }
-
-        async Task RenderPreview(ImportChoice choice, int revision)
-        {
-            using var cancellation = new CancellationTokenSource();
-            active = cancellation;
-            var token = cancellation.Token;
-            try
-            {
-                // Coalesce typing and rapid mode changes before expensive quantization.
-                await Task.Delay(250, token);
-                var image = await Task.Run(() => preview(choice, token), token);
-                token.ThrowIfCancellationRequested();
-                if (closed || revision != generation || choice != ReadChoice()) return;
-                if (image is null || image.Width is < 1 or > 4096 || image.Height is < 1 or > 4096 ||
-                    image.Pixels is null || image.Pixels.LongLength != (long)image.Width * image.Height * 4)
-                    throw new InvalidOperationException("Invalid preview image.");
-                surface.Frame = new(-image.Width / 2, image.Height / 2, image.Width, image.Height, []);
-                surface.Image = image;
-                surface.Fit();
-                surface.Opacity = 1;
-                approved = choice;
-                apply.IsEnabled = true;
-                status.Text = Label(strings, "ImportPreviewReady");
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-            catch (Exception)
-            {
-                if (!closed && revision == generation)
-                {
-                    approved = null; apply.IsEnabled = false;
-                    previewButton.IsVisible = true;
-                    status.Text = Label(strings, "ImportPreviewFailed");
-                }
-            }
-            finally { if (ReferenceEquals(active, cancellation)) active = null; }
-        }
-
-        foreach (var control in new Control[] { format, keepPalette, threshold, tint, colorKey, keyRgb, luminance }) Watch(control, Invalidate);
-        modal.Window.Closed += (_, _) => { closed = true; generation++; active?.Cancel(); active = null; };
-        Invalidate();
-        await modal.Show();
-        return result;
-    }
-
     private static bool ValidGroupDuration(FrameGroup group, int selected, float seconds)
     {
         float end = 0;
@@ -338,10 +200,10 @@ public static partial class EditorDialogs
             text.Classes.Add("hint"); Body.Children.Add(text); return text;
         }
 
-        public TextBox Input(string key, string name, string value)
+        public TextBox Input(string key, string name, string value, Panel? container = null)
         {
             var input = new TextBox { Name = name, Text = value, HorizontalAlignment = HorizontalAlignment.Stretch };
-            Field(key, input); return input;
+            Field(key, input, container); return input;
         }
 
         public ComboBox Enumeration<T>(string key, string name, int index) where T : struct, Enum
@@ -351,12 +213,12 @@ public static partial class EditorDialogs
             Field(key, input); return input;
         }
 
-        private void Field(string key, Control input)
+        private void Field(string key, Control input, Panel? container = null)
         {
             var field = new StackPanel { Spacing = 6 };
             field.Children.Add(new TextBlock { Text = Label(strings, key), FontWeight = FontWeight.SemiBold });
             AutomationProperties.SetName(input, Label(strings, key));
-            field.Children.Add(input); Body.Children.Add(field); firstInput ??= input;
+            field.Children.Add(input); (container ?? Body).Children.Add(field); firstInput ??= input;
         }
 
         public Button Action(string key, string name, Action action, bool isDefault = false)

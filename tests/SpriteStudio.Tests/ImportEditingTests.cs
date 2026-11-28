@@ -8,6 +8,18 @@ namespace SpriteStudio.Tests;
 
 public sealed class ImportEditingTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PreviewDisplaysTheChosenImportedImage(bool append)
+    {
+        var images = new[] { new RgbaImage(1, 1, [255, 0, 0, 255]), new RgbaImage(1, 1, [0, 255, 0, 255]) };
+        var settings = new SpriteImportSettings(SpriteTextureFormat.Normal, false, 128, default);
+        var result = await SpriteImportService.PreviewAsync(append ? Document() : null, images, settings,
+            false, 0, TestContext.Current.CancellationToken, previewImageIndex: 1);
+        Assert.Equal(new byte[] { 0, 255, 0, 255 }, result.Pixels);
+    }
+
     private static SpriteDocument Document() => SprDecoder.Read(new MemoryStream(SpriteFixture.Create(group: true)));
 
     [Fact]

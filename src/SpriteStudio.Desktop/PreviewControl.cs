@@ -12,6 +12,8 @@ using SpriteStudio.Imaging;
 
 namespace SpriteStudio.Desktop;
 
+public readonly record struct ImagePixel(int X, int Y, Rgb24 Color, byte Alpha);
+
 public sealed class PreviewControl : Control
 {
     public static readonly StyledProperty<RgbaImage?> ImageProperty = AvaloniaProperty.Register<PreviewControl, RgbaImage?>(nameof(Image));
@@ -29,6 +31,23 @@ public sealed class PreviewControl : Control
     public double Zoom { get => GetValue(ZoomProperty); set => SetValue(ZoomProperty, value); }
     public bool ShowOrigin { get => GetValue(ShowOriginProperty); set => SetValue(ShowOriginProperty, value); }
     public bool Nearest { get => GetValue(NearestProperty); set => SetValue(NearestProperty, value); }
+    public bool IsPickingColor { get; set; }
+    public event Action<ImagePixel>? PixelPicked;
+    public event Action<ImagePixel?>? PixelHovered;
+
+    /// <summary>Samples original RGBA, independently of background, interpolation and display scaling.</summary>
+    public bool TryGetPixel(Point position, out ImagePixel pixel)
+    {
+        pixel = default;
+        if (!new Rect(Bounds.Size).Contains(position) || Image is not { } image || Frame is not { } frame ||
+            image.Width != frame.Width || image.Height != frame.Height) return false;
+        var x = Math.Floor((position.X - Bounds.Width / 2 - pan.X) / Zoom - frame.OriginX);
+        var y = Math.Floor((position.Y - Bounds.Height / 2 - pan.Y) / Zoom + frame.OriginY);
+        if (x < 0 || y < 0 || x >= image.Width || y >= image.Height) return false;
+        var offset = ((int)y * image.Width + (int)x) * 4;
+        pixel = new((int)x, (int)y, new(image.Pixels[offset], image.Pixels[offset + 1], image.Pixels[offset + 2]), image.Pixels[offset + 3]);
+        return true;
+    }
 
     public PreviewControl() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
     static PreviewControl() => AffectsRender<PreviewControl>(ImageProperty, FrameProperty, SettingsProperty, ZoomProperty, ShowOriginProperty, NearestProperty);
@@ -114,12 +133,18 @@ public sealed class PreviewControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (IsPickingColor && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            if (TryGetPixel(e.GetPosition(this), out var pixel)) PixelPicked?.Invoke(pixel);
+            e.Handled = true; return;
+        }
         if (!e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed) return;
         dragging = e.GetPosition(this); e.Pointer.Capture(this); e.Handled = true;
     }
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+        if (IsPickingColor) PixelHovered?.Invoke(TryGetPixel(e.GetPosition(this), out var pixel) ? pixel : null);
         if (dragging is not { } last) return;
         var next = e.GetPosition(this); pan += next - last; dragging = next; InvalidateVisual();
     }
@@ -130,4 +155,5 @@ public sealed class PreviewControl : Control
         dragging = null; e.Pointer.Capture(null); e.Handled = true;
     }
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { dragging = null; base.OnPointerCaptureLost(e); }
+    protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); PixelHovered?.Invoke(null); }
 }
